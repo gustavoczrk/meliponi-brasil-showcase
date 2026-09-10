@@ -1,0 +1,219 @@
+@import "tailwindcss";
+
+/* WOFF2 latinos do Fontsource: nomes do Brand Guide e pesos variáveis.
+   ?inline mantém as fontes no CSS já precacheado pela PWA, sem CDN. */
+@font-face {
+  font-family: "Lexend";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/lexend/files/lexend-latin-wght-normal.woff2?inline") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+@font-face {
+  font-family: "Lexend Exa";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/lexend-exa/files/lexend-exa-latin-wght-normal.woff2?inline") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* Masters de cor oficiais; manter os valores brutos centralizados. */
+@theme static {
+  --color-brand-deep: #000F04;
+  --color-brand-dark: #265902;
+  --color-brand-medium: #79B40C;
+  --color-brand-light: #CEE074;
+  --color-brand-mist: #E8F2E4;
+  --color-brand-amber: #EFAC07;
+
+  --font-sans: "Lexend", Verdana, sans-serif;
+  --font-display: "Lexend Exa", "Lexend", Verdana, sans-serif;
+}
+
+/* Identidade de interface; success/warning/danger/info continuam independentes. */
+@theme static inline {
+  --color-primary: var(--color-brand-dark);
+  --color-primary-foreground: var(--color-white);
+  --color-text: var(--color-brand-deep);
+  --color-surface: var(--color-white);
+  --color-surface-soft: var(--color-brand-mist);
+  --color-accent: var(--color-brand-amber);
+  --color-accent-foreground: var(--color-brand-deep);
+
+  /* Contraste sobre surface/surface-soft: texto >= 5.90:1, borda >= 3.57:1. */
+  --color-text-muted: color-mix(in srgb, var(--color-brand-deep) 65%, var(--color-brand-mist));
+  --color-border: color-mix(in srgb, var(--color-brand-deep) 50%, var(--color-brand-mist));
+  /* Aplicar com afastamento claro ao redor de controles escuros. */
+  --color-focus: var(--color-brand-dark);
+
+  /* Estados operacionais; não fazem parte da paleta de marca. */
+  --color-success: var(--color-emerald-600);
+  --color-success-soft: var(--color-emerald-50);
+  --color-success-foreground: var(--color-emerald-800);
+  --color-warning: var(--color-amber-600);
+  --color-warning-soft: var(--color-amber-50);
+  --color-warning-foreground: var(--color-amber-900);
+  --color-danger: var(--color-red-600);
+  --color-danger-soft: var(--color-red-50);
+  --color-danger-foreground: var(--color-red-800);
+  --color-neutral: var(--color-slate-500);
+  --color-neutral-soft: var(--color-slate-100);
+  --color-neutral-foreground: var(--color-slate-700);
+
+  /* Visualização de dados; séries não representam estados operacionais. */
+  --color-chart-1: var(--color-brand-dark);
+  --color-chart-grid: var(--color-brand-mist);
+  --color-chart-axis: var(--color-text-muted);
+}
+
+body {
+  background-color: var(--color-surface-soft);
+  color: var(--color-text);
+}
+
+/* Mesmo eixo para Header e conteúdo; limites de leitura internos continuam válidos. */
+.atlas-frame {
+  width: 100%;
+  min-width: 0;
+  max-width: 1400px;
+  margin-inline: auto;
+}
+
+/* Containment opt-in: não interfere nos painéis fixos das páginas existentes. */
+.atlas-container {
+  container: atlas / inline-size;
+}
+
+.atlas-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+/* A composição depende da largura útil, já descontada a navegação. */
+@container atlas (min-width: 1000px) {
+  .atlas-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .atlas-context {
+    grid-column: span 3;
+  }
+
+  .atlas-operation {
+    grid-column: span 9;
+  }
+}
+
+/* Integração visual pequena e intencional com os controles públicos do Leaflet. */
+.meliponi-map.leaflet-container .leaflet-control-zoom {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.meliponi-map.leaflet-container .leaflet-control-zoom a {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  line-height: 2.75rem;
+}
+
+.meliponi-map.leaflet-container .leaflet-control-zoom a:hover,
+.meliponi-map.leaflet-container .leaflet-control-zoom a:focus-visible {
+  background: var(--color-surface-soft);
+  color: var(--color-primary);
+}
+
+.meliponi-map.leaflet-container .leaflet-control-zoom a:focus-visible,
+.meliponi-map-popup.leaflet-popup .leaflet-popup-close-button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.meliponi-map.leaflet-container .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+}
+
+.meliponi-map.leaflet-container .leaflet-control-attribution a {
+  color: var(--color-primary);
+}
+
+.meliponi-map-popup .leaflet-popup-content-wrapper,
+.meliponi-map-popup .leaflet-popup-tip {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.meliponi-map-popup .leaflet-popup-content-wrapper {
+  padding-right: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow-md);
+}
+
+.meliponi-map-popup .leaflet-popup-content {
+  max-width: min(16rem, calc(100vw - 4rem));
+  margin: 0.75rem 1rem;
+  overflow-wrap: anywhere;
+  font-family: var(--font-sans);
+}
+
+.meliponi-map-popup .leaflet-popup-content p {
+  margin: 0;
+}
+
+.meliponi-map-popup .leaflet-popup-content p + p {
+  margin-top: 0.25rem;
+}
+
+.meliponi-map-popup.leaflet-popup .leaflet-popup-close-button {
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--color-text-muted);
+  font-size: 1.25rem;
+  line-height: 2.75rem;
+}
+
+/* REGRAS DE IMPRESSÃO (ETIQUETAS QR CODE) */
+@media print {
+  /* 1. Esconde todo o conteúdo da página por padrão */
+  body * {
+    visibility: hidden;
+  }
+
+  /* 2. Torna visível apenas a área da etiqueta e seus filhos */
+  #area-de-impressao, #area-de-impressao * {
+    visibility: visible;
+  }
+
+  /* 3. Posiciona a etiqueta no topo da folha para não gastar papel à toa */
+  #area-de-impressao {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 20px;
+    box-shadow: none; /* Remove sombras no papel */
+  }
+
+  /* 4. Esconde elementos que não devem ir pro papel (overlay, botões, layout) */
+  .no-print {
+    display: none !important;
+  }
+
+  /* 5. Garante que apenas a etiqueta QR seja exibida na impressão */
+  #area-de-impressao {
+    display: block !important;
+  }
+}
