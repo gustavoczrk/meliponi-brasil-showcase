@@ -13,10 +13,10 @@ export default function EmptyState({
 
   return (
     <div
-      className={`flex flex-col items-center justify-center px-4 py-8 text-center sm:px-6 ${className}`}
+      className={`empty-state ui-inset flex flex-col items-center justify-center min-w-0 gap-0 px-4 py-8 text-center sm:px-6 ${className}`}
       role="status"
     >
-      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-surface-soft text-text-muted">
+      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-surface-accent text-text-muted">
         <IconComponent className="h-5 w-5" aria-hidden="true" />
       </div>
       <p className="break-words font-semibold text-text">{title}</p>

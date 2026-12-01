@@ -16,7 +16,7 @@ export default function Header({ onMenuClick }) {
   const inicial = nome.charAt(0).toUpperCase();
 
   return (
-    <header className="sticky top-0 z-10 bg-surface-soft px-4 lg:px-8 min-[1200px]:hidden">
+    <header className="sticky top-0 z-10 shrink-0 border-b border-border/20 bg-surface-soft px-4 shadow-sm lg:px-8 min-[1200px]:hidden">
       <div className="atlas-frame flex h-14 items-center justify-between">
         <button
           type="button"
@@ -29,7 +29,7 @@ export default function Header({ onMenuClick }) {
 
         <div className="flex min-w-0 flex-1 justify-end pl-4">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="hidden min-w-0 text-right sm:block">
+            <div className="min-w-0 text-right">
               <p className="max-w-64 truncate text-sm font-semibold text-text">
                 {isLoading ? 'Carregando...' : nome}
               </p>

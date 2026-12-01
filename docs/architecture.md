@@ -1,33 +1,31 @@
 # Arquitetura
 
-## Visão geral
+O showcase preserva as áreas admin, empresa, produtor e cliente da referência r9. Rotas e navegação estão em `src/App.jsx`. Componentes/tokens são compartilhados; as responsabilidades por perfil continuam diferentes.
 
-O frontend é uma aplicação React/Vite. Ele usa Supabase Auth para sessão e o cliente Supabase para consultas, comandos e RPCs. O PostgreSQL concentra o modelo relacional, a autorização por linha e as invariantes de dados. O PWA oferece instalação e suporte ao fluxo offline de manejos.
-
-```text
-React/PWA -> Supabase Auth e Data API -> PostgreSQL
-                                         |-- grants e RLS
-                                         |-- funções e triggers
-                                         `-- chaves e constraints
+```mermaid
+flowchart LR
+  UI[Browser React e PWA] --> AUTH[Supabase Auth]
+  UI --> API[PostgREST e RPCs]
+  AUTH --> DB[(PostgreSQL)]
+  API --> DB
+  UI --> LOCAL[IndexedDB: fila e recibos]
+  DB --> RULES[Grants, RLS, constraints e triggers]
 ```
 
-## Identidade e organizações
+Não há servidor Node/Express de produto nem ORM. A função `invite-client-user` é uma integração Supabase/Deno; credencial administrativa fica no runtime seguro, nunca no frontend. `scripts/` contém ferramentas locais.
 
-- `auth.users` representa a identidade autenticada.
-- `profiles` guarda papel, nome e vínculos operacionais; o trigger `on_auth_user_created` cria o perfil inicial.
-- Uma empresa operadora é representada por um profile de papel `empresa`; produtores usam `profiles.empresa_id`.
-- Uma organização cliente é uma entidade própria em `clientes`; `cliente_usuarios` liga um profile a no máximo uma organização cliente.
-- `adocoes` liga uma colmeia a uma organização cliente durante um intervalo temporal.
+## Módulos
 
-Essa separação evita tratar conta autenticada e organização comercial como a mesma entidade. As evidências principais estão em [baseline](../supabase/migrations/20260827000000_v2_baseline_remote_observed.sql), [organizações cliente](../supabase/migrations/20260831130000_add_client_organizations.sql), [papel cliente](../supabase/migrations/20260831160000_add_client_user_role.sql) e [preparação de usuário cliente](../supabase/migrations/20260902120000_prepare_client_user.sql).
+- `src/pages/admin/AdminOperacao.jsx`: contexto explícito, colmeias, estado e equipe.
+- `AdminPropriedades.jsx` e `AdminAdocoes.jsx`: operações físicas e comerciais independentes.
+- `ClienteIndicadores.jsx` e `AdminClienteIndicadores.jsx`: consulta, edição revisada e CSV manual por organização.
+- `ManejoFields`, `ManejoTimeline` e `ColmeiaOrigem`: formulário, leitura e linhagem.
+- `ProdutorSession`, `ProdutorScanner` e `ProdutorRegistros`: operação atual separada dos registros deste aparelho.
+- `src/pwa/`: política e proteções de atualização; `src/utils/offlineManejos.js`: fila e recuperação.
 
-## Fluxos relevantes
+## Dois modos locais
 
-- Login e recuperação de senha usam Supabase Auth; `AuthContext` carrega o profile para adaptar a interface.
-- Empresas consultam suas colmeias e equipes; produtores registram manejos apenas para colmeias compatíveis com o vínculo de empresa segundo RLS.
-- Administradores gerenciam organizações cliente e adoções por operações autorizadas no banco.
-- O rastreio público usa uma RPC com retorno limitado, em vez de leitura anônima direta das tabelas.
+1. **Demo visual:** serve o build com injeção de fixtures, câmera e sessão sintéticas e base cartográfica ilustrativa local. SW desabilitado somente na fixture. Nenhuma chamada ao backend ou escrita real. O HTML injetado pertence ao servidor de demonstração, não ao build comum.
+2. **Backend integrado:** stack Supabase Docker própria,20 migrations, Auth real local e PostgREST/RPC/RLS. `npm run dev:local` injeta configuração da stack em memória. Nenhum arquivo privado é necessário.
 
-## Limites atuais
-
-Não há backend de aplicação separado, observabilidade ou CI. A migration baseline registra que `profiles.empresa_id` não possuía chave estrangeira no estado observado. As 11 migrations foram reproduzidas duas vezes em Supabase local descartável em 04/09/2026; os fluxos autenticados ainda precisam da suíte de integração.
+O build comum tem identificação `showcase-r9`, distinta do artefato operacional. Ele contém somente configuração placeholder loopback; não é um pacote produtivo e não é uma nova release do produto.

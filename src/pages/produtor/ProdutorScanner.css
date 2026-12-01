@@ -1,0 +1,14 @@
+@media screen {
+  .scanner-qr #area-de-impressao {
+    max-width: calc(100vw - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    overflow-wrap: anywhere;
+    padding: 1rem;
+  }
+  .scanner-qr #area-de-impressao .no-print {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .scanner-qr #area-de-impressao button { white-space: nowrap; }
+}

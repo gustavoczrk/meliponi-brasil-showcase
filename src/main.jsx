@@ -1,16 +1,16 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { registerSW } from 'virtual:pwa-register'
 import './index.css'
 import App from './App.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
+import UpdateNotice from './components/UpdateNotice.jsx'
+import { startUpdates } from './pwa/updates'
 
-registerSW({ immediate: true })
-
-createRoot(document.getElementById('root')).render(
+startUpdates(() => createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ErrorBoundary>
-      <App />
+      <UpdateNotice />
+      <div id="meliponi-application"><App /></div>
     </ErrorBoundary>
   </StrictMode>,
-)
+))

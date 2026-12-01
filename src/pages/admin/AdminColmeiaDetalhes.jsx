@@ -1,58 +1,20 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ChevronLeft, Download, QrCode } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { ChevronLeft, Download, MapPin, QrCode } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../hooks/useAuth';
 import 'leaflet/dist/leaflet.css';
 import ManejoMapa from '../../components/ManejoMapa';
 import QrCodeModal from '../../components/QrCodeModal';
 import ColmeiaStatusSelect from '../../components/ColmeiaStatusSelect';
-import EmptyState from '../../components/EmptyState';
 import PublicRastreioButton from '../../components/PublicRastreioButton';
-
-const ACTION_BTN_CLASS =
-  'flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50';
-
-function exportToCSV(manejos, nomeArquivo) {
-  if (!manejos || !manejos.length) return;
-  const headers = [
-    'Data do Manejo',
-    'Produtor Responsável',
-    'Status de Saúde',
-    'Nível de Alimento',
-    'Padrão de Postura',
-    'Observações',
-    'Latitude',
-    'Longitude',
-  ];
-  const rows = manejos.map((manejo) => {
-    const data = new Date(manejo.created_at).toLocaleDateString('pt-BR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-    const produtor = manejo.profiles?.nome || 'N/A';
-    const saude = manejo.saude || 'N/A';
-    const alimento = manejo.alimento || 'N/A';
-    const postura = manejo.postura || 'N/A';
-    const obs = `"${(manejo.observacoes || '').replace(/"/g, '""')}"`;
-    const latitude = manejo.latitude ?? 'N/A';
-    const longitude = manejo.longitude ?? 'N/A';
-    return [data, produtor, saude, alimento, postura, obs, latitude, longitude].join(',');
-  });
-  const csvContent = [headers.join(','), ...rows].join('\r\n');
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = nomeArquivo.endsWith('.csv') ? nomeArquivo : `${nomeArquivo}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
+import Button from '../../components/ui/Button';
+import Badge from '../../components/ui/Badge';
+import Card from '../../components/ui/Card';
+import PageHeader from '../../components/ui/PageHeader';
+import ManejoTimeline from '../../components/ManejoTimeline';
+import ColmeiaOrigem from '../../components/ColmeiaOrigem';
+import { exportToCSV } from '../../utils/manejoCsv';
 
 export default function AdminColmeiaDetalhes() {
   const { id } = useParams();
@@ -139,25 +101,91 @@ export default function AdminColmeiaDetalhes() {
     navigate('/admin/gestao');
   };
 
+  const qrScopeRef = useRef(null);
+
+  useEffect(() => {
+    if (!qrCodeColmeia) return;
+    const trigger = document.activeElement;
+    const dialog = qrScopeRef.current?.querySelector('[role="dialog"]');
+    if (!dialog) return;
+    const buttons = () => [...dialog.querySelectorAll('button:not(:disabled)')];
+    buttons()[0]?.focus();
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setQrCodeColmeia(null);
+      }
+      if (event.key !== 'Tab') return;
+      const controls = buttons();
+      const first = controls[0];
+      const last = controls.at(-1);
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      if (trigger?.isConnected) trigger.focus();
+    };
+  }, [qrCodeColmeia]);
+
+
   return (
-    <div className="min-w-0 max-w-full p-4 sm:p-6">
-      <div className="mb-8">
-        <button
-          type="button"
-          onClick={handleVoltar}
-          className="mb-4 flex items-center gap-2 text-sm text-slate-500 transition-colors hover:text-slate-900"
-        >
-          <ChevronLeft size={16} />
+    <div className="hive-detail-page operation-page mx-auto min-w-0">
+      <div inert={qrCodeColmeia ? true : undefined}>
+        <Button type="button" variant="ghost" onClick={handleVoltar} className="hive-detail-back mb-4 px-0 py-1 text-sm font-medium">
+          <ChevronLeft size={16} aria-hidden="true" />
           Voltar para Colmeias
-        </button>
+        </Button>
 
-        <div className="flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-slate-900">Detalhes da Colmeia</h1>
-            <p className="text-sm text-slate-500">Visualização somente leitura — timeline de manejos e rastreabilidade.</p>
-          </div>
+        <PageHeader
+          eyebrow="Detalhes da Colmeia"
+          title={!loading && colmeia ? <><span className="sr-only">Identificador: </span>{colmeia.identificador}</> : 'Detalhes da Colmeia'}
+          description="Visualização somente leitura — timeline de manejos e rastreabilidade."
+        >
+          {!loading && colmeia && (
+            <div className="hive-detail-context">
+              <p className="text-xs font-medium text-brand-light">Status</p>
+                              <Badge
+                  variant={
+                    colmeia.status === 'ativa'
+                      ? 'success'
+                      : colmeia.status === 'manutencao'
+                        ? 'warning'
+                        : 'neutral'
+                  }
+                  className="mt-2"
+                >
+                  {colmeia.status === 'ativa'
+                    ? 'Ativa'
+                    : colmeia.status === 'manutencao'
+                      ? 'Em Manutenção'
+                      : colmeia.status === 'inativa'
+                        ? 'Inativa'
+                        : 'Sem status'}
+                </Badge>
+              <p className="mt-5 text-xs font-medium text-brand-light">Criada em</p>
+              <p className="mt-2 text-sm text-white">{new Date(colmeia.created_at).toLocaleDateString('pt-BR')}</p>
+            </div>
+          )}
+        </PageHeader>
 
-          <div className="flex flex-wrap items-center gap-2">
+        <section className="hive-detail-tools" aria-labelledby="hive-detail-tools-title">
+          <Card className="hive-detail-surface">
+            <h2 id="hive-detail-tools-title" className="px-5 pt-5 text-sm font-semibold text-text">Consulta e exportação</h2>
+            <div className="hive-detail-actions">
+            <Link
+              to={`/admin/propriedades?colmeia=${encodeURIComponent(id)}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-text transition-colors hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
+              <MapPin className="h-4 w-4" aria-hidden="true" />
+              Ver alocação física
+            </Link>
             {colmeia && (
               <ColmeiaStatusSelect
                 value={colmeia.status}
@@ -168,18 +196,18 @@ export default function AdminColmeiaDetalhes() {
             <PublicRastreioButton
               colmeiaId={colmeia?.id}
               disabled={!colmeia}
-              className={`${ACTION_BTN_CLASS} cursor-pointer border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 focus:ring-emerald-500`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-surface-soft px-4 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-brand-light/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50"
             />
-            <button
+            <Button
               type="button"
               onClick={() => colmeia && setQrCodeColmeia(colmeia)}
               disabled={!colmeia}
-              className={`${ACTION_BTN_CLASS} cursor-pointer bg-slate-800 text-white hover:bg-slate-900 focus:ring-slate-600`}
+              variant="secondary"
             >
-              <QrCode className="h-4 w-4" />
+              <QrCode className="h-4 w-4" aria-hidden="true" />
               Ver QR Code
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={() =>
                 exportToCSV(
@@ -188,142 +216,40 @@ export default function AdminColmeiaDetalhes() {
                 )
               }
               disabled={!manejos || manejos.length === 0}
-              className={`${ACTION_BTN_CLASS} cursor-pointer bg-emerald-600 text-white hover:bg-emerald-700 focus:ring-emerald-500`}
+              variant="primary"
             >
-              <Download className="h-4 w-4" />
-              Exportar CSV
-            </button>
+              <Download className="h-4 w-4" aria-hidden="true" />
+              Exportar CSV ({manejos.length} registros, até 20 recentes)
+            </Button>
+            </div>
+          </Card>
+        </section>
+
+        {error && <div className="hive-detail-feedback hive-detail-error" role="alert">{error}</div>}
+        {manejosError && (
+          <div className="hive-detail-feedback hive-detail-warning" role="alert">
+            Colmeia carregada, mas os manejos não puderam ser exibidos: {manejosError}
           </div>
-        </div>
+        )}
+
+        {loading ? (
+          <Card className="hive-detail-surface mt-6 p-6" role="status" aria-busy="true">
+            <p className="text-sm text-text-muted">Carregando...</p>
+            <div className="mt-5 h-64 bg-surface-soft motion-safe:animate-pulse" aria-hidden="true" />
+          </Card>
+        ) : !colmeia ? (
+          <Card className="hive-detail-surface mt-6 p-6 text-text-muted" role="status">Colmeia não encontrada.</Card>
+        ) : (
+          <div className="hive-detail-content">
+            <ColmeiaOrigem colmeia={colmeia} basePath="/admin/colmeias" />
+            <div className="hive-detail-map"><ManejoMapa manejos={manejos} /></div>
+          <ManejoTimeline manejos={manejos} />
+          </div>
+        )}
       </div>
-
-      {error && (
-        <div className="mb-6 rounded-xl border border-rose-100 bg-rose-50 p-4 text-rose-700">{error}</div>
-      )}
-
-      {manejosError && (
-        <div className="mb-6 rounded-xl border border-amber-100 bg-amber-50 p-4 text-amber-800">
-          Colmeia carregada, mas os manejos não puderam ser exibidos: {manejosError}
-        </div>
-      )}
-
-      {loading ? (
-        <div className="h-80 animate-pulse rounded-3xl border border-slate-200 bg-white p-6 shadow-sm" />
-      ) : !colmeia ? (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 text-slate-600 shadow-sm">
-          Colmeia não encontrada.
-        </div>
-      ) : (
-        <div className="space-y-8">
-          <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="grid gap-6 sm:grid-cols-3">
-              <div>
-                <p className="text-sm text-slate-500">Identificador</p>
-                <p className="mt-2 text-xl font-semibold text-slate-900">{colmeia.identificador}</p>
-              </div>
-              <div>
-                <p className="text-sm text-slate-500">Status</p>
-                <p
-                  className={`mt-2 text-sm font-semibold ${
-                    colmeia.status === 'ativa'
-                      ? 'text-emerald-600'
-                      : colmeia.status === 'manutencao'
-                        ? 'text-amber-500'
-                        : 'text-slate-400'
-                  }`}
-                >
-                  {colmeia.status === 'ativa'
-                    ? 'Ativa'
-                    : colmeia.status === 'manutencao'
-                      ? 'Em Manutenção'
-                      : colmeia.status === 'inativa'
-                        ? 'Inativa'
-                        : 'Sem status'}
-                </p>
-              </div>
-              <div>
-                <p className="text-sm text-slate-500">Criada em</p>
-                <p className="mt-2 text-slate-900">
-                  {new Date(colmeia.created_at).toLocaleDateString('pt-BR')}
-                </p>
-              </div>
-            </div>
-          </section>
-
-          <ManejoMapa manejos={manejos} />
-
-          <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h2 className="text-lg font-semibold text-slate-900">Timeline de Manejos</h2>
-                <p className="text-sm text-slate-500">Registros mais recentes feitos em campo.</p>
-              </div>
-              <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-600">
-                {manejos.length} registro(s)
-              </span>
-            </div>
-
-            {manejos.length === 0 ? (
-              <EmptyState subtitle="Quando um produtor registrar um manejo, ele aparecerá nesta timeline." />
-            ) : (
-              <div className="space-y-4">
-                {manejos.map((manejo) => (
-                  <article
-                    key={manejo.id}
-                    className="rounded-3xl border border-slate-200 bg-slate-50 p-5 shadow-sm"
-                  >
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                      <div>
-                        <p className="text-sm text-slate-500">Data do Manejo</p>
-                        <p className="text-lg font-semibold text-slate-900">
-                          {new Date(manejo.created_at).toLocaleString('pt-BR', {
-                            day: '2-digit',
-                            month: '2-digit',
-                            year: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </p>
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        <span className="rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-700">
-                          Saúde: {manejo.saude || 'N/A'}
-                        </span>
-                        <span className="rounded-full bg-sky-100 px-3 py-1 text-sm font-semibold text-sky-700">
-                          Alimento: {manejo.alimento || 'N/A'}
-                        </span>
-                        <span className="rounded-full bg-violet-100 px-3 py-1 text-sm font-semibold text-violet-700">
-                          Postura: {manejo.postura || 'N/A'}
-                        </span>
-                      </div>
-                    </div>
-
-                    {manejo.observacoes && (
-                      <div className="mt-4 rounded-3xl border border-slate-200 bg-white p-4">
-                        <p className="mb-2 text-sm font-medium text-slate-600">Observações</p>
-                        <p className="text-slate-700">{manejo.observacoes}</p>
-                      </div>
-                    )}
-
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                      <div className="rounded-3xl border border-slate-200 bg-white p-4">
-                        <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Latitude</p>
-                        <p className="mt-2 text-slate-900">{manejo.latitude ?? 'N/A'}</p>
-                      </div>
-                      <div className="rounded-3xl border border-slate-200 bg-white p-4">
-                        <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Longitude</p>
-                        <p className="mt-2 text-slate-900">{manejo.longitude ?? 'N/A'}</p>
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-          </section>
-        </div>
-      )}
-
-      <QrCodeModal colmeia={qrCodeColmeia} onClose={() => setQrCodeColmeia(null)} />
+      <div ref={qrScopeRef} className="hive-detail-qr">
+        <QrCodeModal colmeia={qrCodeColmeia} onClose={() => setQrCodeColmeia(null)} />
+      </div>
     </div>
   );
 }

@@ -1,75 +1,89 @@
 # Meliponi Brasil
 
-Este repositório é uma vitrine técnica pública e sanitizada do projeto Meliponi Brasil. Ele reúne o frontend funcional e as migrations atuais, sem dados operacionais reais, credenciais ou vínculo com um projeto Supabase hospedado. O projeto-fonte permanece como referência funcional e visual; este recorte não representa um ambiente produtivo.
+Plataforma de **gestão, rastreabilidade e acompanhamento socioambiental na meliponicultura**. Conecta o manejo de colmeias, as equipes de campo, os locais de instalação e as adoções ao acompanhamento de resultados por organizações cliente.
 
-> **Status:** showcase público concluído e sanitizado; o projeto-fonte permanece em desenvolvimento. O frontend passa por lint, build e testes unitários locais, e as 11 migrations, os fluxos centrais de Auth/RLS e a RPC pública foram validados em uma instância local isolada do Supabase com dados sintéticos. A suíte completa de autorização do projeto-fonte não está incluída neste recorte público.
+`React 19` · `Vite 8` · `Tailwind CSS 4` · `Supabase` · `PostgreSQL`
 
-![Dashboard administrativo do Meliponi Brasil com indicadores e mapa operacional](docs/images/admin-dashboard.png)
+**MVP r9 publicado em produção em novembro de 2026.** Este repositório apresenta um recorte público sanitizado do produto, com dados sintéticos e execução independente da produção.
+
+![Administração de colmeias e equipe com dados sintéticos](docs/images/hives-team.png)
 
 ## Problema de negócio
 
-No trabalho de campo, equipes precisam acompanhar colmeias e registrar manejos mesmo quando a conexão é instável. A operação também precisa administrar períodos de adoção e oferecer rastreabilidade para organizações clientes e para o público.
+A operação precisa responder a perguntas diferentes: quem é dono da colmeia, onde ela está instalada, quem realiza o manejo e qual organização a adota. O Meliponi Brasil organiza essas responsabilidades e seus históricos, apoiando o trabalho em campo, a rastreabilidade das divisões e a consulta de indicadores socioambientais.
 
-Como administradores, empresas, produtores, clientes e visitantes usam o mesmo sistema em contextos diferentes, autenticação, autorização e separação de dados se tornaram partes importantes da evolução técnica da aplicação.
+## Funcionalidades por perfil
 
-```mermaid
-flowchart LR
-  UI[React + PWA] --> API[Supabase Auth + API]
-  API --> DB[(PostgreSQL)]
-  DB --> RULES[Grants, RLS, funções, triggers e constraints]
-```
-
-## Pontos técnicos
-
-- **Autenticação e contexto:** Supabase Auth estabelece a identidade da sessão; o banco combina `auth.uid()`, role e vínculos organizacionais para decidir o acesso.
-- **Operação offline:** manejos de campo podem ser mantidos com `localforage` e sincronizados após normalização explícita do payload.
-- **Identidade e modelagem:** `auth.users` representa a conta, `profiles` guarda o papel operacional e `clientes`/`cliente_usuarios` representam organizações cliente e seus membros.
-- **Autorização:** grants limitam operações, RLS filtra linhas e funções/RPCs concentram transições; as rotas React organizam a interface, mas não autorizam acesso aos dados.
-- **Integridade temporal:** adoções usam intervalos `[início, fim)`, constraint contra sobreposição e transferência transacional.
+| Perfil | Principais atividades |
+|---|---|
+| Administrador | Operação unificada por contexto proprietário; colmeias, caixa e QR; equipe; propriedades/alocações; adoções; acessos de clientes e indicadores manuais. |
+| Empresa | Consulta da própria operação, colmeias, equipe e detalhes de manejo. |
+| Produtor | Leitura de QR, manejo com campos condicionais, divisão e confirmação da filha; consulta dos registros preservados neste aparelho. |
+| Cliente | Consulta da organização, adoções, histórico autorizado e seis indicadores com CSV, em uma área somente leitura. |
 
 ## Interface
 
-As capturas abaixo foram produzidas no ambiente local do showcase com dados exclusivamente sintéticos; nenhum dado operacional real foi incluído.
+A [galeria com nove cenas](docs/interface.md) apresenta os fluxos administrativos, o trabalho de campo e a experiência do cliente com um dataset sintético compartilhado.
 
-### Operação geográfica
+![Indicadores manuais da organização cliente, com valores sintéticos](docs/images/client-indicators.png)
 
-Distribuição geográfica das colmeias ativas e relação de organizações acompanhadas pela administração.
+<img src="docs/images/producer-mobile.png" width="300" alt="Formulário mobile do produtor com câmera simulada e campos de manejo" />
 
-![Mapa operacional das colmeias ativas e listagem de organizações parceiras](docs/images/admin-operational-map.png)
+## Regras de negócio e modelagem
 
-### Detalhes da colmeia
+- Instalação física e adoção comercial têm históricos separados, sem sobreposição de períodos para a mesma colmeia.
+- O produtor atua por vínculo de equipe; não há atribuição individual por colmeia.
+- Uma divisão confirma uma filha por operação; a mãe pode originar outras em operações futuras. Linhagem e caixa de nascimento permanecem protegidas.
+- Colmeia inativa bloqueia novos manejos. Avaliações de saúde, alimento e postura são distintas do estado operacional.
+- Os seis indicadores são informados manualmente por organização, com data de referência. Ausência de informação é diferente de zero.
 
-Contexto operacional da SC-001 com status, ações disponíveis, metadados e localização dos manejos.
+[Fluxos e modelo conceitual](docs/product-and-workflows.md) · [Integridade de dados](docs/data-integrity.md).
 
-![Detalhes da colmeia SC-001 com status, ações e visualização geoespacial](docs/images/hive-details.png)
+## Arquitetura e stack
 
-### Histórico de campo
+A interface React/PWA se comunica com Supabase Auth e PostgREST/RPCs. O PostgreSQL concentra o modelo relacional, a autorização e as transições de negócio. Leaflet, Recharts e LocalForage apoiam a visualização e a persistência local; scripts Node auxiliam a demonstração e os testes. [Arquitetura detalhada](docs/architecture.md).
 
-Histórico cronológico dos manejos, reunindo saúde, alimento, postura, observações e coordenadas registradas em campo.
+## Segurança, autorização e integridade
 
-![Timeline de manejos da colmeia SC-001 com indicadores e registros de campo](docs/images/hive-timeline.png)
+Supabase Auth identifica a conta; grants, **Row Level Security (RLS)** e RPCs controlam o acesso aos dados. Constraints e triggers protegem as regras do modelo. A integridade temporal mantém os históricos físicos e comerciais, enquanto a **idempotência** permite recuperar manejos e divisões com a mesma identidade de tentativa. [Detalhes técnicos](docs/security-and-authorization.md).
 
-### Experiência pública
+## Resiliência operacional
 
-Certificado público de origem com empresa operadora, status, total de manejos e última inspeção.
+O fluxo protege preenchimentos, filas e recibos por usuário, incluindo recuperação de confirmação incerta. **Pendente no aparelho não significa enviado.** O QR da filha depende de confirmação remota, e a atualização do PWA considera formulários, envios e outras instâncias abertas. [Funcionamento e limites](docs/resilience.md).
 
-![Página pública de rastreabilidade da colmeia SC-001](docs/images/public-traceability.png)
+## Qualidade e validação
 
-## Stack
+As verificações abaixo foram executadas neste showcase:
 
-React 19, Vite 8, Tailwind CSS 4, Supabase/PostgreSQL, React Router, Leaflet, Recharts, `localforage`, PWA/Workbox e Node Test Runner.
+| Verificação | Resultado |
+|---|---|
+| Testes puros/mock | **109 aprovados**, cobrindo payloads, filas, CSV, indicadores, políticas de atualização e outros contratos do recorte. |
+| Checks integrados | **17 aprovados**, com Auth, PostgREST, RLS e RPCs reais em Supabase local isolado. |
+| Cadeia de migrations | **20 reproduzidas** em ambiente Docker próprio. |
 
-No projeto-fonte de desenvolvimento, em 03/09/2026, a suíte de integração/autorização registrou 85/85 testes passando; essa suíte completa não está incluída neste showcase — veja [detalhes dos testes](docs/testing.md).
+O candidato também passou por lint, build, conferência visual, sanitização e revisão independente. A [documentação de testes](docs/testing.md) detalha cobertura, comandos e resultados.
+
+No projeto-fonte, a publicação adotou candidato revisado, congelamento, manifesto/hashes e conferência pública dos artefatos servidos. Os resultados da tabela pertencem ao recorte público, sem incorporar contagens históricas da suíte privada.
+
+## Execução local
+
+```bash
+npm ci
+npm run build
+npm run demo
+```
+
+Abra `http://127.0.0.1:59739/admin`. A **demonstração visual** funciona sem Docker, simula Auth, API, câmera e recibos e recusa comandos de escrita. A **execução integrada** utiliza um [backend Supabase Docker isolado](docs/local-demo.md), com autenticação e contratos de banco reais locais.
 
 ## Limitações conhecidas
 
-- A cadeia de migrations e os fluxos centrais de Auth, RLS e RPC foram validados localmente; a suíte completa de integração do projeto-fonte permanece fora do recorte público.
-- O showcase contém dois testes unitários puros; a suíte completa e CI não foram incorporados.
-- O repositório é um recorte sanitizado e não inclui fixtures, dados ou contexto operacional internos do projeto-fonte.
+- As validações têm escopo delimitado: não equivalem a auditoria integral, garantia de ausência de vulnerabilidades ou comprovação de escalabilidade e maturidade operacional de longo prazo.
+- Câmera física, sincronização em aparelho, troca entre versões instaladas e entrega de convites/e-mails em serviços reais não foram homologadas neste recorte.
+- O suporte offline se concentra na persistência e recuperação do manejo; a leitura/validação inicial do QR exige conexão.
+- O CSV operacional contém até 20 registros carregados; o CSV de indicadores exporta o último conjunto salvo. Os indicadores socioambientais são declarações manuais, não medições automáticas de impacto.
 
-## Documentação
+[Cobertura e pendências](docs/testing.md).
 
-- [Arquitetura](docs/architecture.md)
-- [Segurança e autorização](docs/security-and-authorization.md)
-- [Testes](docs/testing.md)
-- [Integridade de dados](docs/data-integrity.md)
+## Documentação complementar
+
+[Arquitetura](docs/architecture.md) · [Galeria](docs/interface.md) · [Modelo e fluxos](docs/product-and-workflows.md) · [Segurança](docs/security-and-authorization.md) · [Integridade](docs/data-integrity.md) · [Resiliência](docs/resilience.md) · [Ambiente local](docs/local-demo.md).

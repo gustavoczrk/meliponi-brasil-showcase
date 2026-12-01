@@ -3,7 +3,100 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
+const INVITE_FLOW_STORAGE_KEY = 'meliponi-pending-invite';
+
+function jwtSubject(accessToken) {
+  try {
+    const encodedPayload = accessToken.split('.')[1];
+    if (!encodedPayload) return null;
+
+    const base64 = encodedPayload.replaceAll('-', '+').replaceAll('_', '/');
+    const paddedBase64 = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+    const payload = JSON.parse(window.atob(paddedBase64));
+    return typeof payload.sub === 'string' && payload.sub ? payload.sub : null;
+  } catch {
+    return null;
+  }
+}
+
+if (typeof window !== 'undefined') {
+  const authRedirect = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+
+  if (authRedirect.get('type') === 'invite') {
+    const invitedUserId = jwtSubject(authRedirect.get('access_token') ?? '');
+
+    if (invitedUserId) {
+      window.sessionStorage.setItem(INVITE_FLOW_STORAGE_KEY, invitedUserId);
+    } else {
+      window.sessionStorage.removeItem(INVITE_FLOW_STORAGE_KEY);
+    }
+  }
+}
+
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+export function isPendingInviteSession(session) {
+  return (
+    typeof window !== 'undefined' &&
+    Boolean(session?.user?.id) &&
+    window.sessionStorage.getItem(INVITE_FLOW_STORAGE_KEY) === session.user.id
+  );
+}
+
+export function clearPendingInviteFlow() {
+  if (typeof window !== 'undefined') {
+    window.sessionStorage.removeItem(INVITE_FLOW_STORAGE_KEY);
+  }
+}
+
+async function functionErrorPayload(error) {
+  const response = error?.context;
+  if (!response || typeof response.clone !== 'function') return null;
+
+  try {
+    return await response.clone().json();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * @param {{ email: string, clienteId: string }} params
+ */
+export async function inviteClientUser({ email, clienteId }) {
+  const { data, error } = await supabase.functions.invoke('invite-client-user', {
+    body: {
+      email,
+      cliente_id: clienteId,
+    },
+  });
+
+  if (error) {
+    const payload = await functionErrorPayload(error);
+    const inviteError = new Error(
+      payload?.message || error.message || 'Não foi possível preparar o acesso cliente.'
+    );
+    inviteError.code = payload?.code || 'FUNCTION_REQUEST_FAILED';
+    inviteError.retryable = Boolean(payload?.retryable);
+    inviteError.partial = payload?.partial ?? null;
+    throw inviteError;
+  }
+
+  return data;
+}
+
+/**
+ * @param {string} profileId
+ * @param {string} clienteId
+ */
+export async function prepareClientUser(profileId, clienteId) {
+  const { error } = await supabase.rpc('preparar_usuario_cliente', {
+    p_profile_id: profileId,
+    p_cliente_id: clienteId,
+  });
+
+  if (error) throw error;
+}
 
 /**
  * @param {string} email
@@ -51,7 +144,7 @@ export async function updateColmeiaStatus(colmeiaId, status, empresaId) {
 }
 
 /** Cliente isolado para signUp sem trocar a sessão da empresa logada. */
-function createIsolatedAuthClient() {
+export function createIsolatedAuthClient() {
   return createClient(supabaseUrl, supabaseAnonKey, {
     auth: {
       persistSession: false,
@@ -111,7 +204,7 @@ export async function createProdutor({ nome, email, password }) {
   const updatedProfile = Array.isArray(linkedRows) ? linkedRows[0] : linkedRows;
   if (!updatedProfile) {
     throw new Error(
-      'Produtor criado no Auth, mas não foi possível vincular à equipe. Verifique se as migrations atuais foram aplicadas ao ambiente.'
+      'Produtor criado no Auth, mas não foi possível vincular à equipe. Execute a migração 005_vincular_produtor_rpc.sql no Supabase.'
     );
   }
 
@@ -192,15 +285,15 @@ export function getAuthSignupErrorMessage(err) {
     msg.includes('0 rows') ||
     msg.includes('406')
   ) {
-    return 'Produtor criado no Auth, mas o banco bloqueou o vínculo. Verifique se as migrations atuais foram aplicadas e se a conta possui permissão.';
+    return 'Produtor criado no Auth, mas o banco bloqueou o vínculo. Execute supabase/migrations/005_vincular_produtor_rpc.sql no SQL Editor do Supabase.';
   }
 
   if (msg.includes('empresa_id') && (msg.includes('column') || msg.includes('does not exist'))) {
-    return 'Estrutura de vínculo de equipe indisponível. Verifique se as migrations atuais foram aplicadas ao ambiente.';
+    return 'Coluna empresa_id ausente na tabela profiles. Execute a migração de Equipe de Campo no Supabase SQL Editor.';
   }
 
   if (code === '42501' || msg.includes('row-level security') || details.includes('policy')) {
-    return 'Sem permissão para vincular o produtor. Verifique a configuração de acesso e as migrations do ambiente.';
+    return 'Sem permissão (RLS) para vincular o produtor. Execute a migração de Equipe de Campo no Supabase.';
   }
 
   return err?.message || 'Erro ao cadastrar produtor.';
@@ -219,7 +312,7 @@ export function getDesvincularProdutorErrorMessage(err) {
   }
 
   if (msg.includes('function') && msg.includes('does not exist')) {
-    return 'Função de desvinculação indisponível. Verifique se as migrations atuais foram aplicadas ao ambiente.';
+    return 'Função de desvinculação ausente. Execute supabase/migrations/011_desvincular_produtor_rpc.sql no Supabase SQL Editor.';
   }
 
   return err?.message || 'Erro ao remover produtor da equipe.';

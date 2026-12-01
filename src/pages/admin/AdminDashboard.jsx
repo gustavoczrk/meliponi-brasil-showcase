@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Box, Building } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { loadAdminDashboard } from '../../lib/dashboardData';
 import EmptyState from '../../components/EmptyState';
 import MapaGlobal from '../../components/MapaGlobal';
 import heroBackground from '../../assets/backgrounds/background-dark-01.webp';
@@ -21,23 +22,9 @@ export default function AdminDashboard() {
       setLoading(true);
       setError(null);
 
-      const [{ data: empresasData, error: empresasError }, { data: colmeiasData, error: colmeiasError }] =
-        await Promise.all([
-          supabase
-            .from('profiles')
-            .select('id, nome, email, created_at')
-            .eq('role', 'empresa')
-            .order('nome', { ascending: true }),
-          supabase
-            .from('colmeias')
-            .select('id, empresa_dona_id, status'),
-        ]);
-
-      if (empresasError) throw empresasError;
-      if (colmeiasError) throw colmeiasError;
-
-      setEmpresas(empresasData || []);
-      setColmeias(colmeiasData || []);
+      const { empresas: empresasData, colmeias: colmeiasData } = await loadAdminDashboard(supabase);
+      setEmpresas(empresasData);
+      setColmeias(colmeiasData);
     } catch (err) {
       console.error('Erro ao buscar dados do Dashboard Admin:', err.message);
       setError(err.message || 'Erro inesperado');
@@ -67,7 +54,7 @@ export default function AdminDashboard() {
     <div className="atlas-container min-w-0 space-y-10 sm:space-y-12">
       <div className="space-y-6 sm:space-y-8">
         <section
-          className="relative isolate overflow-hidden rounded-xl bg-brand-deep bg-cover bg-center bg-no-repeat text-white min-[1200px]:min-h-[240px]"
+          className="app-masthead relative isolate overflow-hidden rounded-xl bg-brand-deep bg-cover bg-center bg-no-repeat text-white min-[1200px]:min-h-[240px]"
           style={{ backgroundImage: `url(${heroBackground})` }}
           aria-labelledby="admin-dashboard-title"
         >
@@ -89,7 +76,7 @@ export default function AdminDashboard() {
                 Atualização
               </div>
               <p className="mt-2 text-sm font-semibold leading-6">
-                {loading ? 'Carregando dados...' : 'Dados em tempo real'}
+                {loading ? 'Carregando dados...' : error ? 'Dados indisponíveis' : 'Dados carregados'}
               </p>
             </div>
           </div>
@@ -106,21 +93,21 @@ export default function AdminDashboard() {
             <span className="mb-5 block h-0.5 w-8 bg-brand-amber" aria-hidden="true" />
             <dt className="text-sm font-medium leading-5 text-text-muted">Empresas parceiras</dt>
             <dd className="mt-3 text-4xl font-semibold tabular-nums tracking-tight text-text">
-              {loading ? '...' : metricas.totalEmpresas}
+              {loading ? '...' : error ? '—' : metricas.totalEmpresas}
             </dd>
           </div>
           <div className="rounded-xl border border-border/50 bg-surface px-5 py-5 sm:px-6 sm:py-6">
             <span className="mb-5 block h-0.5 w-8 bg-brand-amber" aria-hidden="true" />
             <dt className="text-sm font-medium leading-5 text-text-muted">Colmeias no sistema</dt>
             <dd className="mt-3 text-4xl font-semibold tabular-nums tracking-tight text-text">
-              {loading ? '...' : metricas.totalColmeias}
+              {loading ? '...' : error ? '—' : metricas.totalColmeias}
             </dd>
           </div>
           <div className="rounded-xl border border-border/50 bg-surface px-5 py-5 sm:px-6 sm:py-6">
             <span className="mb-5 block h-0.5 w-8 bg-brand-amber" aria-hidden="true" />
             <dt className="text-sm font-medium leading-5 text-text-muted">Colmeias ativas</dt>
             <dd className="mt-3 text-4xl font-semibold tabular-nums tracking-tight text-success">
-              {loading ? '...' : metricas.colmeiasAtivas}
+              {loading ? '...' : error ? '—' : metricas.colmeiasAtivas}
             </dd>
           </div>
         </dl>
@@ -146,6 +133,8 @@ export default function AdminDashboard() {
               <div className="h-10 bg-surface-soft" />
               <div className="h-10 bg-surface-soft" />
             </div>
+          ) : error ? (
+            <p className="py-6" role="status">Listagem indisponível. Recarregue a página para tentar novamente.</p>
           ) : empresas.length === 0 ? (
             <EmptyState icon={Building} title="Nenhuma empresa cadastrada" />
           ) : (

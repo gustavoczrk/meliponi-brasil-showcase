@@ -1,32 +1,30 @@
-# Testes
+# Testes e limites de evidência
 
-## Incluído no showcase
+## Executados neste showcase
 
-`tests/unit/manejoPayload.test.mjs` contém dois testes JavaScript puros, executados pelo Node Test Runner:
+- **109 testes públicos puros/mock**, em `tests/unit/`: payload, campos condicionais, fila/recuperação, apresentação de registros, estado admin, preferências de contexto, CSV/indicadores, política de atualização e handler de convite com doubles. Incluem checks estáticos de fontes; não são109 testes E2E nem109 casos de RLS real.
+- **20 migrations reproduzidas** em uma stack Supabase Docker nova e isolada do showcase, sem usar o banco de outro projeto.
+- **17 checks integrados**, em `tests/integration/contracts.local.test.mjs`: login Auth real local em cinco atores/quatro papéis, projeção anônima restrita, contexto/equipe admin, negativas de produtor/cliente, isolamento de empresa, cadastro admin, divisão/linhagem, retry idêntico/divergente, inatividade, exclusões temporais e revisão concorrente de indicadores.
+- **Nove cenas compiladas**, em `scripts/capture.mjs`: componentes reais com Auth/API/câmera/recibos simulados, sem requests externos ou escrita de backend. Verificação de overflow, indicadores e ausência de erros de execução nas cenas capturadas. Não é auditoria completa de acessibilidade ou teste de aparelho físico.
+- **Cinco checks do build sem fixtures**: login e navegação/POP em desktop/mobile e primeiro service worker nativo em loopback. Não cobrem troca de versões instaladas.
+- **Cinco checks dirigidos da demo**: projeções de histórico/rastreio e páginas reais sem inventar manejos da filha. Simulação, não evidência de autorização.
+- **Guarda de preservação local**: uma sentinela preexistente provocou recusa antes do cleanup e permaneceu intacta.
+- Lint e build do próprio recorte. Avisos conhecidos do build: chunk grande e opção inlineDynamicImports depreciada; não significam garantia de desempenho.
 
-1. preserva payload atual, converte `created_at` legado em `ocorrido_em` e não muta a entrada;
-2. rejeita payload offline sem timestamp de ocorrência válido.
+Resultados e revisão do candidato em [review](review/). Os números representam esses recortes distintos e não devem ser somados como prova de qualidade total.
 
-Execute com:
+## Comandos reproduzíveis
 
-```bash
-npm test
-npm run test:unit
-```
+`npm run test:unit`, `npm run lint`, `npm run build`, `npm run screenshots` e `npm run check:sanitize`. Para a integração, Docker e `npm run backend:start` antes de `npm run test:local`. [Instruções e efeitos](local-demo.md).
 
-Os dois scripts executam o mesmo arquivo. Em 04/09/2026, ambos passaram com 2/2 testes, assim como `npm run lint` e `npm run build`.
+## Evidência histórica do projeto-fonte
 
-## Histórico do projeto de desenvolvimento
+O fonte possui MVP r9 publicado, com aceite visual, verificação pública por hashes e documentação operacional. Esse fato contextualiza o produto, mas seus relatórios privados, contas, logs, bundles e suítes completas não integram o showcase. Resultados de setembro do recorte antigo não foram reapresentados como cobertura atual. A demo visual não comprova operações produtivas.
 
-A última validação registrada no projeto-fonte reportou **85/85 testes passando localmente em 03/09/2026**. Esse número representa predominantemente testes de integração e autorização contra Supabase local; não são 85 testes de browser/E2E.
+O fluxo de publicação do fonte envolveu candidato aceito, congelamento, build, manifesto/hashes, revisão, upload manual e conferência pública de conteúdo/identidade/SW. Os17 arquivos do pacote incluíam16 conteúdos públicos e um `_headers` de configuração. Rodar os scripts deste repositório não reproduz esse deployment nem altera o produto.
 
-A suíte completa ainda não foi incorporada ao showcase porque depende de fixtures, `service_role`, Docker, Supabase Auth e reset controlado do banco. Esses materiais ficam para uma segunda etapa. Atualmente não existe CI versionado.
+## Limitações e falhas diagnosticadas
 
-## Validação local das migrations
+A suíte integrada é delimitada, sem ensaio completo de todas as permissões, envio de e-mail real, ataque adversarial, carga/escala ou longa operação. Os testes de política PWA são puros; não foi ensaiada aqui a troca de versões em aparelho instalado. A câmera da galeria é simulada.
 
-Em 04/09/2026, as 11 migrations públicas foram aplicadas na inicialização e reproduzidas por dois resets consecutivos de uma stack Supabase local descartável, sem seed ou dados de demonstração. Smoke checks confirmaram tabelas, RLS, policies, funções, triggers e constraints principais; isso não substitui a suíte de integração/autorização.
-
-## Validações pendentes
-
-- portar e executar a suíte de integração/autorização com fixtures sintéticas;
-- acrescentar cobertura de componentes e fluxos de browser quando o escopo for definido.
+Durante o porte: loader do teste admin precisou resolver um import relativo; uma faixa de portas estava reservada no Windows; o primeiro payload integrado tinha created_at extra e foi corrigido para o contrato real; a demo inicialmente apontava para o build anterior à correção de porta e foi reconstruída. Esses ajustes foram no recorte/harness, sem alteração do fonte privado ou de regras do produto. Falhas intermediárias não foram contadas como PASS.

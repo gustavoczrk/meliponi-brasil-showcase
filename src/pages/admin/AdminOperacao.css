@@ -1,0 +1,83 @@
+.operation-tabs {
+  display: flex;
+  gap: .375rem;
+  margin-bottom: 1rem;
+  padding: .375rem;
+  border-radius: var(--ui-radius);
+  background-color: var(--color-surface-inset);
+}
+.operation-tabs [role='tab'] {
+  min-height: 48px;
+  padding: .75rem 1rem;
+  cursor: pointer;
+  border-radius: .5rem;
+  border: 0;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  transition: background-color 120ms ease;
+}
+.operation-tabs [role='tab']:hover {
+  background-color: var(--color-surface-accent);
+}
+.operation-hive-columns, .operation-hive-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7rem 8rem 21rem;
+  gap: 1rem;
+  align-items: center;
+}
+.operation-hive-columns {
+  padding: .5rem 0;
+  font-size: .75rem;
+  color: var(--color-text-muted);
+}
+.operation-hive-item {
+  padding: .875rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-border) 25%, transparent);
+}
+.operation-hive-identity { min-width: 0; overflow-wrap: anywhere; }
+.operation-hive-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.operation-box-editor { padding: 1rem 0 .25rem; }
+.operation-page .operation-box-select { cursor: pointer; }
+.operation-page .operation-box-select:hover:not(:disabled) {
+  border-color: var(--color-border);
+  background-color: var(--color-surface);
+}
+.operation-page .operation-box-select:disabled { cursor: not-allowed; }
+@media (max-width: 1100px) {
+  .operation-hive-columns { display: none; }
+  .operation-hive-row { grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 1rem; }
+  .operation-hive-identity { grid-column: 1 / -1; }
+  .operation-hive-actions { grid-column: 1 / -1; }
+}
+.operation-tabs [aria-selected='true'] {
+  background-color: var(--color-surface);
+  box-shadow: 0 1px 3px rgb(0 15 4 / 8%);
+  color: var(--color-text);
+}
+.operation-tabs [role='tab']:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+@media (max-width: 360px) {
+  .operation-tabs [role='tab'] {
+    padding-inline: .625rem;
+    font-size: .875rem;
+    white-space: nowrap;
+  }
+}
+@media screen {
+  .admin-operation-qr #area-de-impressao {
+    max-width: calc(100vw - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    padding: 1rem;
+    overflow-wrap: anywhere;
+  }
+  .admin-operation-qr #area-de-impressao .no-print {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .admin-operation-qr #area-de-impressao button {
+    white-space: nowrap;
+  }
+}

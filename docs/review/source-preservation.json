@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "at": "2026-11-27T14:25:48.070Z",
+  "reference": "Published source MVP r9, read-only",
+  "sourceFilesChecked": 133,
+  "sourceReleaseAndRollbackArtifactsUnchanged": true,
+  "productionDatabaseAccess": false,
+  "productionWrites": false,
+  "sourceWrites": false
+}

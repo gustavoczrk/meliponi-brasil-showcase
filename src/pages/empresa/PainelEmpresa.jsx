@@ -2,14 +2,17 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Inbox } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { loadCompanyDashboard } from '../../lib/dashboardData';
 import { useAuth } from '../../hooks/useAuth';
 import EmptyState from '../../components/EmptyState';
+import Card from '../../components/ui/Card';
 import {
   Area,
   AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   Legend,
   ResponsiveContainer,
   Tooltip,
@@ -17,58 +20,59 @@ import {
   YAxis,
 } from 'recharts';
 
+const CHART_AXIS_TICK = {
+  fill: 'var(--color-chart-axis)',
+  fontFamily: 'var(--font-sans)',
+  fontSize: 12,
+};
+
+const CHART_AXIS_LINE = { stroke: 'var(--color-chart-grid)' };
+
+const CHART_TOOLTIP_STYLE = {
+  border: '1px solid var(--color-border)',
+  borderRadius: '0.75rem',
+  background: 'var(--color-surface)',
+  color: 'var(--color-text)',
+  boxShadow: 'var(--shadow-md)',
+  fontFamily: 'var(--font-sans)',
+  fontSize: '0.875rem',
+};
+
+const STATUS_CHART_COLORS = {
+  Ativas: 'var(--color-success)',
+  Manutenção: 'var(--color-warning)',
+  Inativas: 'var(--color-neutral)',
+};
+
 export default function PainelEmpresa() {
   const { profile } = useAuth();
   const [loading, setLoading] = useState(true);
-  const [colmeias, setColmeias] = useState([]);
+  const [metricas, setMetricas] = useState({ total: 0, ativas: 0, manutencao: 0, inativas: 0 });
+  const [trendData, setTrendData] = useState([]);
   const [manejos, setManejos] = useState([]);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     if (!profile?.id) return;
-    fetchDados(profile.id);
-  }, [profile?.id]);
-
-  const fetchDados = async (empresaId) => {
-    try {
+    let active = true;
+    async function load() {
       setLoading(true);
       setError(null);
-
-      const [{ data: colmeiasData, error: colmeiasError }, { data: manejosData, error: manejosError }] =
-        await Promise.all([
-          supabase
-            .from('colmeias')
-            .select('id,identificador,status,created_at')
-            .eq('empresa_dona_id', empresaId),
-          supabase
-            .from('manejos')
-            .select('id,colmeia_id,saude,alimento,postura,latitude,longitude,observacoes,created_at,colmeias!inner(identificador,empresa_dona_id)')
-            .eq('colmeias.empresa_dona_id', empresaId)
-            .order('created_at', { ascending: false })
-            .limit(15),
-        ]);
-
-      if (colmeiasError) throw colmeiasError;
-      if (manejosError) throw manejosError;
-
-      setColmeias(colmeiasData || []);
-      setManejos(manejosData || []);
-    } catch (err) {
-      console.error('Erro ao buscar dados do Painel da Empresa:', err.message);
-      setError(err.message || 'Erro inesperado');
-    } finally {
-      setLoading(false);
+      try {
+        const data = await loadCompanyDashboard(supabase, profile.id);
+        if (!active) return;
+        setMetricas(data.metricas);
+        setTrendData(data.trendData);
+        setManejos(data.manejos);
+      } catch (err) {
+        if (active) setError(err.message || 'Erro inesperado');
+      } finally {
+        if (active) setLoading(false);
+      }
     }
-  };
-
-  const metricas = useMemo(() => {
-    const total = colmeias.length;
-    const ativas = colmeias.filter((col) => col.status === 'ativa').length;
-    const manutencao = colmeias.filter((col) => col.status === 'manutencao').length;
-    const inativas = colmeias.filter((col) => col.status === 'inativa').length;
-
-    return { total, ativas, manutencao, inativas };
-  }, [colmeias]);
+    load();
+    return () => { active = false; };
+  }, [profile?.id]);
 
   const statusData = useMemo(
     () => [
@@ -79,36 +83,18 @@ export default function PainelEmpresa() {
     [metricas]
   );
 
-  const trendData = useMemo(() => {
-    const today = new Date();
-    const last7 = Array.from({ length: 7 }, (_, index) => {
-      const date = new Date(today);
-      date.setDate(today.getDate() - (6 - index));
-      return { label: date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }), value: 0 };
-    });
-
-    manejos.forEach((manejo) => {
-      const created = new Date(manejo.created_at);
-      const label = created.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-      const target = last7.find((item) => item.label === label);
-      if (target) target.value += 1;
-    });
-
-    return last7;
-  }, [manejos]);
-
   const novidades = useMemo(() => manejos.slice(0, 5), [manejos]);
 
   return (
-    <div className="min-w-0 max-w-full p-4 sm:p-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-8">
+    <div className="min-w-0 max-w-full">
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">Painel da Empresa</h1>
-          <p className="text-sm text-slate-500 mt-1">Métricas de operação e saúde das colmeias.</p>
+          <h1 className="page-title font-display text-3xl font-semibold tracking-tight text-text">Painel da Empresa</h1>
+          <p className="mt-2 text-sm leading-6 text-text-muted">Métricas de operação e saúde das colmeias.</p>
         </div>
-        <div className="rounded-2xl bg-slate-900 px-5 py-4 text-white shadow-lg">
-          <p className="text-xs uppercase tracking-[0.2em] text-slate-300">Atualização</p>
-          <p className="mt-2 text-xl font-semibold">{loading ? 'Carregando...' : 'Dados em tempo real'}</p>
+        <div className="rounded-2xl bg-brand-deep px-5 py-4 text-brand-light shadow-sm">
+          <p className="text-xs uppercase tracking-[0.2em] text-brand-light">Atualização</p>
+          <p className="mt-2 text-xl font-semibold">{loading ? 'Carregando...' : error ? 'Dados indisponíveis' : 'Dados carregados'}</p>
         </div>
       </div>
 
@@ -116,88 +102,134 @@ export default function PainelEmpresa() {
         <div className="rounded-xl bg-rose-50 border border-rose-100 p-4 text-rose-700 mb-6">Erro ao carregar dados: {error}</div>
       )}
 
-      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4 mb-8">
-        <div className="rounded-3xl bg-white p-6 shadow-sm border border-slate-200">
-          <p className="text-sm font-medium text-slate-500">Total de Colmeias</p>
-          <p className="mt-4 text-3xl font-bold text-slate-900">{loading ? '...' : metricas.total}</p>
-        </div>
-        <div className="rounded-3xl bg-white p-6 shadow-sm border border-slate-200">
-          <p className="text-sm font-medium text-slate-500">Colmeias Ativas</p>
-          <p className="mt-4 text-3xl font-bold text-emerald-600">{loading ? '...' : metricas.ativas}</p>
-        </div>
-        <div className="rounded-3xl bg-white p-6 shadow-sm border border-slate-200">
-          <p className="text-sm font-medium text-slate-500">Em Manutenção</p>
-          <p className="mt-4 text-3xl font-bold text-amber-600">{loading ? '...' : metricas.manutencao}</p>
-        </div>
-        <div className="rounded-3xl bg-white p-6 shadow-sm border border-slate-200">
-          <p className="text-sm font-medium text-slate-500">Inativas</p>
-          <p className="mt-4 text-3xl font-bold text-slate-900">{loading ? '...' : metricas.inativas}</p>
-        </div>
+      <div className="mb-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        <Card className="p-5 sm:p-6">
+          <p className="text-sm font-medium text-text-muted">Total de Colmeias</p>
+          <p className="mt-4 text-3xl font-semibold text-text">{loading ? '...' : error ? '—' : metricas.total}</p>
+        </Card>
+        <Card className="p-5 sm:p-6">
+          <p className="text-sm font-medium text-text-muted">Colmeias Ativas</p>
+          <p className="mt-4 text-3xl font-bold text-success">{loading ? '...' : error ? '—' : metricas.ativas}</p>
+        </Card>
+        <Card className="p-5 sm:p-6">
+          <p className="text-sm font-medium text-text-muted">Em Manutenção</p>
+          <p className="mt-4 text-3xl font-bold text-warning">{loading ? '...' : error ? '—' : metricas.manutencao}</p>
+        </Card>
+        <Card className="p-5 sm:p-6">
+          <p className="text-sm font-medium text-text-muted">Inativas</p>
+          <p className="mt-4 text-3xl font-semibold text-neutral-foreground">{loading ? '...' : error ? '—' : metricas.inativas}</p>
+        </Card>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-2 mb-8">
-        <section className="rounded-3xl bg-white p-6 shadow-sm border border-slate-200">
+      {!loading && !error && <div className="mb-8 grid gap-6 xl:grid-cols-2">
+        <Card className="p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-lg font-semibold text-slate-900">Status das Colmeias</h2>
-              <p className="text-sm text-slate-500">Distribuição por status operacional.</p>
+              <h2 className="font-display text-lg font-semibold text-text">Status das Colmeias</h2>
+              <p className="text-sm text-text-muted">Distribuição por status operacional.</p>
             </div>
           </div>
-          <div className="h-72">
+          <div className="h-72 min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={statusData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="name" tick={{ fill: '#475569', fontSize: 12 }} />
-                <YAxis tick={{ fill: '#475569', fontSize: 12 }} />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="value" name="Colmeias" fill="#2563EB" radius={[10, 10, 0, 0]} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-chart-grid)" />
+                <XAxis
+                  dataKey="name"
+                  tick={CHART_AXIS_TICK}
+                  axisLine={CHART_AXIS_LINE}
+                  tickLine={CHART_AXIS_LINE}
+                />
+                <YAxis
+                  tick={CHART_AXIS_TICK}
+                  axisLine={CHART_AXIS_LINE}
+                  tickLine={CHART_AXIS_LINE}
+                />
+                <Tooltip
+                  contentStyle={CHART_TOOLTIP_STYLE}
+                  labelStyle={{ color: 'var(--color-text)', fontWeight: 600 }}
+                  itemStyle={{ color: 'var(--color-text)' }}
+                  cursor={{ fill: 'var(--color-surface-soft)' }}
+                />
+                <Legend wrapperStyle={{ color: 'var(--color-chart-axis)', fontSize: 12 }} />
+                <Bar dataKey="value" name="Colmeias" fill="var(--color-chart-1)" radius={[10, 10, 0, 0]}>
+                  {statusData.map((entry) => (
+                    <Cell
+                      key={entry.name}
+                      fill={STATUS_CHART_COLORS[entry.name] || 'var(--color-chart-1)'}
+                    />
+                  ))}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </section>
+        </Card>
 
-        <section className="rounded-3xl bg-white p-6 shadow-sm border border-slate-200">
+        <Card className="p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-lg font-semibold text-slate-900">Manejos nos Últimos 7 dias</h2>
-              <p className="text-sm text-slate-500">Volume de registros de campo por dia.</p>
+              <h2 className="font-display text-lg font-semibold text-text">Manejos nos Últimos 7 dias</h2>
+              <p className="text-sm text-text-muted">Registros recebidos por dia, no fuso deste navegador. Hoje e seis dias anteriores.</p>
             </div>
           </div>
-          <div className="h-72">
+          <div className="h-72 min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={trendData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorTrend" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10B981" stopOpacity={0.8} />
-                    <stop offset="95%" stopColor="#10B981" stopOpacity={0.1} />
+                    <stop offset="5%" stopColor="var(--color-chart-1)" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="var(--color-chart-1)" stopOpacity={0.04} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="label" tick={{ fill: '#475569', fontSize: 12 }} />
-                <YAxis tick={{ fill: '#475569', fontSize: 12 }} allowDecimals={false} />
-                <Tooltip />
-                <Area type="monotone" dataKey="value" name="Manejos" stroke="#047857" fillOpacity={1} fill="url(#colorTrend)" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-chart-grid)" />
+                <XAxis
+                  dataKey="label"
+                  tick={CHART_AXIS_TICK}
+                  axisLine={CHART_AXIS_LINE}
+                  tickLine={CHART_AXIS_LINE}
+                />
+                <YAxis
+                  tick={CHART_AXIS_TICK}
+                  axisLine={CHART_AXIS_LINE}
+                  tickLine={CHART_AXIS_LINE}
+                  allowDecimals={false}
+                />
+                <Tooltip
+                  contentStyle={CHART_TOOLTIP_STYLE}
+                  labelStyle={{ color: 'var(--color-text)', fontWeight: 600 }}
+                  itemStyle={{ color: 'var(--color-text)' }}
+                  cursor={{ stroke: 'var(--color-chart-grid)' }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="value"
+                  name="Manejos"
+                  stroke="var(--color-chart-1)"
+                  strokeWidth={2}
+                  fillOpacity={1}
+                  fill="url(#colorTrend)"
+                />
               </AreaChart>
             </ResponsiveContainer>
           </div>
-        </section>
-      </div>
+        </Card>
+      </div>}
 
-      <section className="rounded-3xl bg-white p-6 shadow-sm border border-slate-200">
+      <Card className="p-5 sm:p-6">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">Últimos Manejos</h2>
-            <p className="text-sm text-slate-500">Registros de campo mais recentes para o seu negócio.</p>
+            <h2 className="font-display text-lg font-semibold text-text">Últimos Manejos</h2>
+            <p className="text-sm text-text-muted">Registros de campo mais recentes para o seu negócio.</p>
           </div>
         </div>
 
         {loading ? (
           <div className="space-y-3 animate-pulse">
-            <div className="h-4 bg-slate-200 rounded"></div>
-            <div className="h-4 bg-slate-200 rounded"></div>
-            <div className="h-4 bg-slate-200 rounded"></div>
+            <div className="h-4 rounded bg-surface-soft"></div>
+            <div className="h-4 rounded bg-surface-soft"></div>
+            <div className="h-4 rounded bg-surface-soft"></div>
           </div>
+        ) : error ? (
+          <p role="status">Manejos indisponíveis. Recarregue a página para tentar novamente.</p>
         ) : novidades.length === 0 ? (
           <EmptyState
             icon={Inbox}
@@ -206,40 +238,40 @@ export default function PainelEmpresa() {
         ) : (
           <div className="grid gap-4">
             {novidades.map((manejo) => (
-              <div key={manejo.id} className="rounded-3xl border border-slate-200 p-4 bg-slate-50">
+              <div key={manejo.id} className="rounded-2xl border border-border/30 bg-surface-soft p-4">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-sm text-slate-500">Colmeia</p>
+                    <p className="text-sm text-text-muted">Colmeia</p>
                     <Link
                       to={`/empresa/colmeias/${manejo.colmeia_id}`}
-                      className="font-semibold text-blue-600 hover:underline hover:text-blue-800 cursor-pointer transition"
+                      className="font-semibold text-primary transition hover:underline hover:text-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                     >
                       {manejo.colmeias?.identificador || manejo.colmeia_id.split('-')[0]}
                     </Link>
                   </div>
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-text-muted">
                     {new Date(manejo.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                   </p>
                 </div>
                 <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-2xl bg-white p-3 shadow-sm border border-slate-200">
-                    <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Saúde</p>
-                    <p className="mt-2 font-semibold text-slate-900">{manejo.saude || 'N/A'}</p>
+                  <div className="rounded-2xl border border-border/30 bg-surface p-3">
+                    <p className="text-xs uppercase tracking-[0.2em] text-text-muted">Saúde</p>
+                    <p className="mt-2 font-semibold text-text">{manejo.saude || 'N/A'}</p>
                   </div>
-                  <div className="rounded-2xl bg-white p-3 shadow-sm border border-slate-200">
-                    <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Alimento</p>
-                    <p className="mt-2 font-semibold text-slate-900">{manejo.alimento || 'N/A'}</p>
+                  <div className="rounded-2xl border border-border/30 bg-surface p-3">
+                    <p className="text-xs uppercase tracking-[0.2em] text-text-muted">Alimento</p>
+                    <p className="mt-2 font-semibold text-text">{manejo.alimento || 'N/A'}</p>
                   </div>
-                  <div className="rounded-2xl bg-white p-3 shadow-sm border border-slate-200">
-                    <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Postura</p>
-                    <p className="mt-2 font-semibold text-slate-900">{manejo.postura || 'N/A'}</p>
+                  <div className="rounded-2xl border border-border/30 bg-surface p-3">
+                    <p className="text-xs uppercase tracking-[0.2em] text-text-muted">Postura</p>
+                    <p className="mt-2 font-semibold text-text">{manejo.postura || 'N/A'}</p>
                   </div>
                 </div>
               </div>
             ))}
           </div>
         )}
-      </section>
+      </Card>
     </div>
   );
 }

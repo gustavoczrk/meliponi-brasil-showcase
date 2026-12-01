@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "at": "2026-11-27T14:22:56.769Z",
+  "tests": 109,
+  "pass": 109,
+  "fail": 0,
+  "scope": "Public pure/mock/static tests in this showcase; not E2E or a complete real RLS matrix"
+}

@@ -1,6 +1,7 @@
 const VARIANT_CLASSES = {
   success: 'border-success/30 bg-success-soft text-success-foreground',
   warning: 'border-warning/30 bg-warning-soft text-warning-foreground',
+  danger: 'border-danger/30 bg-danger-soft text-danger-foreground',
   neutral: 'border-neutral/30 bg-neutral-soft text-neutral-foreground',
 };
 

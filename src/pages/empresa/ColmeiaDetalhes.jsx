@@ -7,13 +7,15 @@ import 'leaflet/dist/leaflet.css';
 import ManejoMapa from '../../components/ManejoMapa';
 import QrCodeModal from '../../components/QrCodeModal';
 import ColmeiaStatusSelect from '../../components/ColmeiaStatusSelect';
-import EmptyState from '../../components/EmptyState';
 import PublicRastreioButton from '../../components/PublicRastreioButton';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
 import Card from '../../components/ui/Card';
 import heroBackground from '../../assets/backgrounds/background-dark-01.webp';
 import { notifyError, notifySuccess } from '../../utils/toastHandler';
+import ManejoTimeline from '../../components/ManejoTimeline';
+import ColmeiaOrigem from '../../components/ColmeiaOrigem';
+import { exportToCSV } from '../../utils/manejoCsv';
 
 export default function ColmeiaDetalhes() {
   const { id } = useParams();
@@ -74,33 +76,6 @@ export default function ColmeiaDetalhes() {
     }
   };
 
-  // Função utilitária para exportação CSV
-  function exportToCSV(manejos, nomeArquivo) {
-    if (!manejos || !manejos.length) return;
-    const headers = ['Data do Manejo', 'Produtor Responsável', 'Status de Saúde', 'Nível de Alimento', 'Padrão de Postura', 'Observações', 'Latitude', 'Longitude'];
-    const rows = manejos.map(manejo => {
-      const data = new Date(manejo.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-      const produtor = manejo.profiles?.nome || 'N/A';
-      const saude = manejo.saude || 'N/A';
-      const alimento = manejo.alimento || 'N/A';
-      const postura = manejo.postura || 'N/A';
-      const obs = `"${(manejo.observacoes || '').replace(/"/g, '""')}"`;
-      const latitude = manejo.latitude ?? 'N/A';
-      const longitude = manejo.longitude ?? 'N/A';
-      return [data, produtor, saude, alimento, postura, obs, latitude, longitude].join(',');
-    });
-    const csvContent = [headers.join(','), ...rows].join('\r\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = nomeArquivo.endsWith('.csv') ? nomeArquivo : `${nomeArquivo}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  }
-
   return (
     <div className="min-w-0 max-w-full">
       <button
@@ -113,7 +88,7 @@ export default function ColmeiaDetalhes() {
       </button>
 
       <section
-        className="relative isolate overflow-hidden rounded-xl bg-brand-deep bg-cover bg-center bg-no-repeat text-white"
+        className="app-masthead relative isolate overflow-hidden rounded-xl bg-brand-deep bg-cover bg-center bg-no-repeat text-white"
         style={{ backgroundImage: `url(${heroBackground})` }}
         aria-labelledby="hive-details-title"
       >
@@ -170,7 +145,7 @@ export default function ColmeiaDetalhes() {
               className="ring-1 ring-brand-light/70"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
-              Exportar CSV
+              Exportar CSV ({manejos.length} registros, até 20 recentes)
             </Button>
           </div>
         </div>
@@ -216,74 +191,10 @@ export default function ColmeiaDetalhes() {
             </div>
           </section>
 
+          <ColmeiaOrigem colmeia={colmeia} basePath="/empresa/colmeias" />
           <ManejoMapa manejos={manejos} />
 
-          <section className="rounded-xl border border-border/40 bg-surface px-5 py-6 sm:px-6 sm:py-7">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h2 className="font-display text-lg font-semibold text-text">Timeline de Manejos</h2>
-                <p className="mt-2 text-sm leading-6 text-text-muted">Registros mais recentes feitos em campo.</p>
-              </div>
-              <span className="rounded-full bg-surface-soft px-3 py-1 text-sm font-medium text-text-muted">
-                {manejos.length} registro(s)
-              </span>
-            </div>
-
-            {manejos.length === 0 ? (
-              <EmptyState subtitle="Quando um produtor registrar um manejo, ele aparecerá nesta timeline." />
-            ) : (
-              <div className="mt-6">
-                {manejos.map((manejo, index) => (
-                  <article key={manejo.id} className="relative grid grid-cols-[1.5rem_minmax(0,1fr)] gap-4 pb-8 last:pb-0">
-                    {index < manejos.length - 1 && (
-                      <span className="absolute -bottom-2 left-3 top-2 w-px bg-border/60" aria-hidden="true" />
-                    )}
-                    <div className="relative z-10 flex justify-center pt-0.5">
-                      <span
-                        className={`h-3 w-3 rounded-full border-2 border-surface ${index === 0 ? 'bg-brand-dark ring-2 ring-brand-medium/30' : 'bg-text-muted/70'}`}
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">
-                            {index === 0 ? 'Registro mais recente' : 'Data do Manejo'}
-                          </p>
-                          <p className="mt-1 text-lg font-semibold text-text">
-                            {new Date(manejo.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                          </p>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          <Badge variant="neutral">Saúde: {manejo.saude || 'N/A'}</Badge>
-                          <Badge variant="neutral">Alimento: {manejo.alimento || 'N/A'}</Badge>
-                          <Badge variant="neutral">Postura: {manejo.postura || 'N/A'}</Badge>
-                        </div>
-                      </div>
-
-                      {manejo.observacoes && (
-                        <div className="mt-5 border-l-2 border-border/60 pl-4">
-                          <p className="text-sm font-medium text-text-muted">Observações</p>
-                          <p className="mt-2 leading-6 text-text">{manejo.observacoes}</p>
-                        </div>
-                      )}
-
-                      <dl className="mt-5 grid gap-3 border-t border-border/40 pt-4 sm:grid-cols-2 sm:gap-6">
-                        <div>
-                          <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">Latitude</dt>
-                          <dd className="mt-2 break-all text-text">{manejo.latitude ?? 'N/A'}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">Longitude</dt>
-                          <dd className="mt-2 break-all text-text">{manejo.longitude ?? 'N/A'}</dd>
-                        </div>
-                      </dl>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-          </section>
+          <ManejoTimeline manejos={manejos} />
         </div>
       )}
 

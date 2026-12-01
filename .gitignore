@@ -37,3 +37,6 @@ supabase/.branches/
 supabase/legacy/
 supabase/archive/
 supabase/limpeza_entrega.sql
+
+# Generated local-only runtime; may contain local ephemeral credentials
+.runtime/

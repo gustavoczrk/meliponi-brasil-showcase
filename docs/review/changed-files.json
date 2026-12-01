@@ -1,0 +1,643 @@
+{
+  "baseline": "2f36b53",
+  "branch": "main",
+  "indexEmpty": true,
+  "commitCreated": false,
+  "pushed": false,
+  "trackedChanges": 48,
+  "newFiles": 110,
+  "files": [
+    {
+      "status": "M",
+      "file": ".env.example"
+    },
+    {
+      "status": "M",
+      "file": ".gitignore"
+    },
+    {
+      "status": "M",
+      "file": "README.md"
+    },
+    {
+      "status": "M",
+      "file": "docs/architecture.md"
+    },
+    {
+      "status": "M",
+      "file": "docs/data-integrity.md"
+    },
+    {
+      "status": "M",
+      "file": "docs/images/admin-dashboard.png"
+    },
+    {
+      "status": "D",
+      "file": "docs/images/admin-operational-map.png"
+    },
+    {
+      "status": "D",
+      "file": "docs/images/hive-details.png"
+    },
+    {
+      "status": "M",
+      "file": "docs/images/hive-timeline.png"
+    },
+    {
+      "status": "D",
+      "file": "docs/images/public-traceability.png"
+    },
+    {
+      "status": "M",
+      "file": "docs/security-and-authorization.md"
+    },
+    {
+      "status": "M",
+      "file": "docs/testing.md"
+    },
+    {
+      "status": "M",
+      "file": "eslint.config.js"
+    },
+    {
+      "status": "M",
+      "file": "package.json"
+    },
+    {
+      "status": "M",
+      "file": "scripts/seed-showcase-local.mjs"
+    },
+    {
+      "status": "M",
+      "file": "src/App.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/components/ConfirmModal.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/components/EmptyState.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/components/Header.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/components/Layout.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/components/MapaGlobal.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/components/Sidebar.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/components/ui/Badge.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/components/ui/Button.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/components/ui/Card.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/hooks/useOfflineManejos.js"
+    },
+    {
+      "status": "M",
+      "file": "src/index.css"
+    },
+    {
+      "status": "M",
+      "file": "src/lib/supabase.js"
+    },
+    {
+      "status": "M",
+      "file": "src/main.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/pages/ForgotPassword.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/pages/GuiaDeUso.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/pages/Login.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/pages/ResetPassword.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/pages/admin/AdminClienteUsuarios.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/pages/admin/AdminClientes.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/pages/admin/AdminColmeiaDetalhes.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/pages/admin/AdminColmeias.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/pages/admin/AdminDashboard.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/pages/admin/GestaoEmpresas.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/pages/cliente/ClienteHome.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/pages/empresa/ColmeiaDetalhes.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/pages/empresa/Colmeias.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/pages/empresa/EquipeCampo.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/pages/empresa/PainelEmpresa.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/pages/produtor/ProdutorDashboard.jsx"
+    },
+    {
+      "status": "M",
+      "file": "src/pages/produtor/ProdutorScanner.jsx"
+    },
+    {
+      "status": "M",
+      "file": "supabase/config.toml"
+    },
+    {
+      "status": "M",
+      "file": "vite.config.js"
+    },
+    {
+      "status": "A",
+      "file": "docs/github-metadata.md"
+    },
+    {
+      "status": "A",
+      "file": "docs/images/adoptions.png"
+    },
+    {
+      "status": "A",
+      "file": "docs/images/client-indicators.png"
+    },
+    {
+      "status": "A",
+      "file": "docs/images/division-lineage.png"
+    },
+    {
+      "status": "A",
+      "file": "docs/images/hives-team.png"
+    },
+    {
+      "status": "A",
+      "file": "docs/images/producer-mobile.png"
+    },
+    {
+      "status": "A",
+      "file": "docs/images/producer-records-mobile.png"
+    },
+    {
+      "status": "A",
+      "file": "docs/images/properties-allocations.png"
+    },
+    {
+      "status": "A",
+      "file": "docs/interface.md"
+    },
+    {
+      "status": "A",
+      "file": "docs/local-demo.md"
+    },
+    {
+      "status": "A",
+      "file": "docs/product-and-workflows.md"
+    },
+    {
+      "status": "A",
+      "file": "docs/resilience.md"
+    },
+    {
+      "status": "A",
+      "file": "docs/review/CHECKPOINT.md"
+    },
+    {
+      "status": "A",
+      "file": "docs/review/RESULTS.md"
+    },
+    {
+      "status": "A",
+      "file": "docs/review/build-smoke.json"
+    },
+    {
+      "status": "A",
+      "file": "docs/review/changed-files.json"
+    },
+    {
+      "status": "A",
+      "file": "docs/review/demo-contracts.json"
+    },
+    {
+      "status": "A",
+      "file": "docs/review/guard-results.json"
+    },
+    {
+      "status": "A",
+      "file": "docs/review/independent-review.md"
+    },
+    {
+      "status": "A",
+      "file": "docs/review/local-contracts.json"
+    },
+    {
+      "status": "A",
+      "file": "docs/review/sanitization.json"
+    },
+    {
+      "status": "A",
+      "file": "docs/review/source-preservation.json"
+    },
+    {
+      "status": "A",
+      "file": "docs/review/source-selection.json"
+    },
+    {
+      "status": "A",
+      "file": "docs/review/unit-results.json"
+    },
+    {
+      "status": "A",
+      "file": "docs/review/visual-results.json"
+    },
+    {
+      "status": "A",
+      "file": "fixtures/dataset.mjs"
+    },
+    {
+      "status": "A",
+      "file": "public/_headers"
+    },
+    {
+      "status": "A",
+      "file": "public/icons.svg"
+    },
+    {
+      "status": "A",
+      "file": "scripts/browser.mjs"
+    },
+    {
+      "status": "A",
+      "file": "scripts/build.mjs"
+    },
+    {
+      "status": "A",
+      "file": "scripts/capture.mjs"
+    },
+    {
+      "status": "A",
+      "file": "scripts/check-sanitize.mjs"
+    },
+    {
+      "status": "A",
+      "file": "scripts/demo-browser.js"
+    },
+    {
+      "status": "A",
+      "file": "scripts/demo-server.mjs"
+    },
+    {
+      "status": "A",
+      "file": "scripts/local-backend.mjs"
+    },
+    {
+      "status": "A",
+      "file": "scripts/smoke-build.mjs"
+    },
+    {
+      "status": "A",
+      "file": "scripts/test-demo.mjs"
+    },
+    {
+      "status": "A",
+      "file": "src/assets/symbols/MELIPONI-SIMBOLO-ISOLADO-WHITE@4x-8.png"
+    },
+    {
+      "status": "A",
+      "file": "src/components/AppVersionControls.jsx"
+    },
+    {
+      "status": "A",
+      "file": "src/components/AuthShell.jsx"
+    },
+    {
+      "status": "A",
+      "file": "src/components/ClienteIndicadores.jsx"
+    },
+    {
+      "status": "A",
+      "file": "src/components/ColmeiaOrigem.jsx"
+    },
+    {
+      "status": "A",
+      "file": "src/components/ManejoFields.jsx"
+    },
+    {
+      "status": "A",
+      "file": "src/components/ManejoSummary.jsx"
+    },
+    {
+      "status": "A",
+      "file": "src/components/ManejoTimeline.css"
+    },
+    {
+      "status": "A",
+      "file": "src/components/ManejoTimeline.jsx"
+    },
+    {
+      "status": "A",
+      "file": "src/components/ProducerSendStatus.jsx"
+    },
+    {
+      "status": "A",
+      "file": "src/components/RecordIdentifiers.jsx"
+    },
+    {
+      "status": "A",
+      "file": "src/components/UpdateNotice.jsx"
+    },
+    {
+      "status": "A",
+      "file": "src/components/ui/Field.jsx"
+    },
+    {
+      "status": "A",
+      "file": "src/components/ui/PageHeader.jsx"
+    },
+    {
+      "status": "A",
+      "file": "src/hooks/useEditorExit.js"
+    },
+    {
+      "status": "A",
+      "file": "src/lib/adminOperacao.js"
+    },
+    {
+      "status": "A",
+      "file": "src/lib/clienteIndicadores.js"
+    },
+    {
+      "status": "A",
+      "file": "src/lib/dashboardData.js"
+    },
+    {
+      "status": "A",
+      "file": "src/lib/editorExit.js"
+    },
+    {
+      "status": "A",
+      "file": "src/lib/manejos.js"
+    },
+    {
+      "status": "A",
+      "file": "src/pages/AuthInvite.jsx"
+    },
+    {
+      "status": "A",
+      "file": "src/pages/admin/AdminAdocoes.jsx"
+    },
+    {
+      "status": "A",
+      "file": "src/pages/admin/AdminClienteIndicadores.jsx"
+    },
+    {
+      "status": "A",
+      "file": "src/pages/admin/AdminOperacao.css"
+    },
+    {
+      "status": "A",
+      "file": "src/pages/admin/AdminOperacao.jsx"
+    },
+    {
+      "status": "A",
+      "file": "src/pages/admin/AdminPropriedades.jsx"
+    },
+    {
+      "status": "A",
+      "file": "src/pages/cliente/ClienteAdocaoHistorico.jsx"
+    },
+    {
+      "status": "A",
+      "file": "src/pages/produtor/ProdutorRegistros.jsx"
+    },
+    {
+      "status": "A",
+      "file": "src/pages/produtor/ProdutorScanner.css"
+    },
+    {
+      "status": "A",
+      "file": "src/pages/produtor/ProdutorSession.jsx"
+    },
+    {
+      "status": "A",
+      "file": "src/pwa/protection.js"
+    },
+    {
+      "status": "A",
+      "file": "src/pwa/release.js"
+    },
+    {
+      "status": "A",
+      "file": "src/pwa/sw.js"
+    },
+    {
+      "status": "A",
+      "file": "src/pwa/updatePolicy.js"
+    },
+    {
+      "status": "A",
+      "file": "src/pwa/updates.js"
+    },
+    {
+      "status": "A",
+      "file": "src/pwa/useUpdateBlocker.js"
+    },
+    {
+      "status": "A",
+      "file": "src/utils/adminAdoptions.js"
+    },
+    {
+      "status": "A",
+      "file": "src/utils/adminAllocations.js"
+    },
+    {
+      "status": "A",
+      "file": "src/utils/adminContextPreference.js"
+    },
+    {
+      "status": "A",
+      "file": "src/utils/adminHiveStatus.js"
+    },
+    {
+      "status": "A",
+      "file": "src/utils/clienteIndicadores.js"
+    },
+    {
+      "status": "A",
+      "file": "src/utils/colmeiaSearch.js"
+    },
+    {
+      "status": "A",
+      "file": "src/utils/manejoCsv.js"
+    },
+    {
+      "status": "A",
+      "file": "src/utils/manejoFields.js"
+    },
+    {
+      "status": "A",
+      "file": "src/utils/offlineManejos.js"
+    },
+    {
+      "status": "A",
+      "file": "src/utils/recordPresentation.js"
+    },
+    {
+      "status": "A",
+      "file": "supabase/functions/invite-client-user/handler.js"
+    },
+    {
+      "status": "A",
+      "file": "supabase/functions/invite-client-user/index.ts"
+    },
+    {
+      "status": "A",
+      "file": "supabase/migrations/20260911120000_add_admin_adoption_operations.sql"
+    },
+    {
+      "status": "A",
+      "file": "supabase/migrations/20260915120000_add_client_adoption_history.sql"
+    },
+    {
+      "status": "A",
+      "file": "supabase/migrations/20260917120000_add_physical_properties_allocations.sql"
+    },
+    {
+      "status": "A",
+      "file": "supabase/migrations/20260923120000_add_allocation_temporal_operations.sql"
+    },
+    {
+      "status": "A",
+      "file": "supabase/migrations/20261014150000_block_inactive_hive_management.sql"
+    },
+    {
+      "status": "A",
+      "file": "supabase/migrations/20261104120000_admin_operational_context.sql"
+    },
+    {
+      "status": "A",
+      "file": "supabase/migrations/20261106120000_structured_management.sql"
+    },
+    {
+      "status": "A",
+      "file": "supabase/migrations/20261106130000_hive_division.sql"
+    },
+    {
+      "status": "A",
+      "file": "supabase/migrations/20261116120000_client_manual_indicators.sql"
+    },
+    {
+      "status": "A",
+      "file": "tests/integration/contracts.local.test.mjs"
+    },
+    {
+      "status": "A",
+      "file": "tests/integration/preserve-existing.local.test.mjs"
+    },
+    {
+      "status": "A",
+      "file": "tests/unit/admin-adoptions-ui.test.mjs"
+    },
+    {
+      "status": "A",
+      "file": "tests/unit/admin-allocations-ui.test.mjs"
+    },
+    {
+      "status": "A",
+      "file": "tests/unit/admin-hive-status.test.mjs"
+    },
+    {
+      "status": "A",
+      "file": "tests/unit/admin-operacao.test.mjs"
+    },
+    {
+      "status": "A",
+      "file": "tests/unit/admin-refinements.test.mjs"
+    },
+    {
+      "status": "A",
+      "file": "tests/unit/cliente-indicadores.test.mjs"
+    },
+    {
+      "status": "A",
+      "file": "tests/unit/colmeia-search.test.mjs"
+    },
+    {
+      "status": "A",
+      "file": "tests/unit/company-password-delete.test.mjs"
+    },
+    {
+      "status": "A",
+      "file": "tests/unit/dashboard-csv.test.mjs"
+    },
+    {
+      "status": "A",
+      "file": "tests/unit/invite-client-user.test.mjs"
+    },
+    {
+      "status": "A",
+      "file": "tests/unit/offline-manejos.test.mjs"
+    },
+    {
+      "status": "A",
+      "file": "tests/unit/pwa-update.test.mjs"
+    },
+    {
+      "status": "A",
+      "file": "tests/unit/record-presentation.test.mjs"
+    },
+    {
+      "status": "A",
+      "file": "tests/unit/structured-manejos.test.mjs"
+    }
+  ]
+}

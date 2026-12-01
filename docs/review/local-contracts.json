@@ -1,0 +1,77 @@
+{
+  "status": "PASS",
+  "at": "2026-11-27T14:27:57.131Z",
+  "target": "meliponi-showcase-r9 / loopback57321 / Docker DB57322",
+  "migrations": 20,
+  "checks": [
+    {
+      "name": "20 migrations reproduced on isolated Docker project",
+      "status": "PASS"
+    },
+    {
+      "name": "Auth signed in five actors across four business roles",
+      "status": "PASS"
+    },
+    {
+      "name": "Anonymous trace RPC returns limited projection and blocks direct profile reads",
+      "status": "PASS"
+    },
+    {
+      "name": "Admin reads explicit operational context and own team",
+      "status": "PASS"
+    },
+    {
+      "name": "Producer cannot use admin context RPC",
+      "status": "PASS"
+    },
+    {
+      "name": "Tenant RLS keeps foreign producer outside Horizonte hives",
+      "status": "PASS"
+    },
+    {
+      "name": "Client reads only member organization and its saved indicators",
+      "status": "PASS"
+    },
+    {
+      "name": "Client cannot edit business data",
+      "status": "PASS"
+    },
+    {
+      "name": "Admin creates stable hive through context RPC",
+      "status": "PASS"
+    },
+    {
+      "name": "Foreign producer cannot register management on another owner",
+      "status": "PASS"
+    },
+    {
+      "name": "Division RPC confirms one daughter and immutable lineage",
+      "status": "PASS"
+    },
+    {
+      "name": "Identical retry returns the same receipt without duplication",
+      "status": "PASS"
+    },
+    {
+      "name": "Divergent retry is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Admin cannot rewrite permanent daughter lineage",
+      "status": "PASS"
+    },
+    {
+      "name": "Inactive hive blocks a fresh management",
+      "status": "PASS"
+    },
+    {
+      "name": "Temporal exclusions reject overlapping physical/commercial periods",
+      "status": "PASS"
+    },
+    {
+      "name": "Indicator concurrent revision rejects stale update",
+      "status": "PASS"
+    }
+  ],
+  "limits": "Real local Auth/PostgREST/RLS/RPC tests; no production connection. Synthetic base remains; exact test hive/manejo/daughter removed in finally. Not a complete authorization audit."
+}

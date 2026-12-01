@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Loader2, Plus, Trash, Users, X } from 'lucide-react';
+import { Plus, Trash, Users, X } from 'lucide-react';
 import {
   createProdutor,
   desvincularProdutor,
@@ -11,9 +11,9 @@ import { useAuth } from '../../hooks/useAuth';
 import { dismissToast, notifyError, notifyLoading, notifySuccess } from '../../utils/toastHandler';
 import ConfirmModal from '../../components/ConfirmModal';
 import EmptyState from '../../components/EmptyState';
-
-const INPUT_CLASS =
-  'block w-full rounded-md border border-slate-300 bg-white p-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 disabled:bg-slate-50 disabled:opacity-50';
+import Button from '../../components/ui/Button';
+import Card from '../../components/ui/Card';
+import Field from '../../components/ui/Field';
 
 export default function EquipeCampo() {
   const { profile } = useAuth();
@@ -123,22 +123,22 @@ export default function EquipeCampo() {
   };
 
   return (
-    <div className="min-w-0 max-w-full p-4 sm:p-6">
+    <div className="min-w-0 max-w-full">
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900">Equipe de Campo</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-text">Equipe de Campo</h1>
+          <p className="mt-2 text-sm leading-6 text-text-muted">
             Cadastre e gerencie os produtores vinculados à sua operação.
           </p>
         </div>
-        <button
+        <Button
           type="button"
           onClick={() => setShowProdutorModal(true)}
-          className="inline-flex items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 cursor-pointer"
+          className="w-full sm:w-auto"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-4 w-4" aria-hidden="true" />
           Novo Produtor
-        </button>
+        </Button>
       </div>
 
       {error && (
@@ -147,12 +147,12 @@ export default function EquipeCampo() {
         </div>
       )}
 
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <Card className="p-5 sm:p-6">
         {isLoading ? (
           <div className="space-y-3 animate-pulse">
-            <div className="h-10 rounded bg-slate-200" />
-            <div className="h-10 rounded bg-slate-200" />
-            <div className="h-10 rounded bg-slate-200" />
+            <div className="h-10 rounded bg-surface-soft" />
+            <div className="h-10 rounded bg-surface-soft" />
+            <div className="h-10 rounded bg-surface-soft" />
           </div>
         ) : equipe.length === 0 ? (
           <EmptyState
@@ -163,7 +163,7 @@ export default function EquipeCampo() {
           <div className="min-w-0 max-w-full overflow-x-auto">
             <table className="min-w-[480px] w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500">
+                <tr className="border-b border-border text-text-muted">
                   <th className="pb-3 pr-4 font-medium">Nome</th>
                   <th className="pb-3 pr-4 font-medium">E-mail</th>
                   <th className="pb-3 pr-4 font-medium">Cadastrado em</th>
@@ -172,10 +172,10 @@ export default function EquipeCampo() {
               </thead>
               <tbody>
                 {equipe.map((produtor) => (
-                  <tr key={produtor.id} className="border-b border-slate-100 last:border-0">
-                    <td className="py-3 pr-4 font-medium text-slate-900">{produtor.nome}</td>
-                    <td className="py-3 pr-4 text-slate-600">{produtor.email}</td>
-                    <td className="py-3 pr-4 text-slate-500">
+                  <tr key={produtor.id} className="border-b border-border/30 last:border-0">
+                    <td className="break-words py-3 pr-4 font-medium text-text">{produtor.nome}</td>
+                    <td className="break-all py-3 pr-4 text-text-muted">{produtor.email}</td>
+                    <td className="py-3 pr-4 text-text-muted">
                       {new Date(produtor.created_at).toLocaleDateString('pt-BR', {
                         day: '2-digit',
                         month: '2-digit',
@@ -186,10 +186,10 @@ export default function EquipeCampo() {
                       <button
                         type="button"
                         onClick={() => handleOpenDeleteModal(produtor)}
-                        className="cursor-pointer rounded-md p-2 text-red-500 transition-colors hover:bg-red-50 hover:text-red-700"
+                        className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg text-red-700 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
                         aria-label={`Remover ${produtor.nome} da equipe`}
                       >
-                        <Trash className="h-4 w-4" />
+                        <Trash className="h-4 w-4" aria-hidden="true" />
                       </button>
                     </td>
                   </tr>
@@ -198,94 +198,84 @@ export default function EquipeCampo() {
             </table>
           </div>
         )}
-      </section>
+      </Card>
 
       {showProdutorModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-          <div className="relative w-full max-w-md rounded-xl border border-slate-200 bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-deep/60 p-4">
+          <Card className="relative w-full max-w-md shadow-xl">
+            <div className="flex items-center justify-between bg-surface-inset px-6 py-4">
               <div>
-                <h2 className="text-lg font-semibold text-slate-900">Novo Produtor</h2>
-                <p className="text-sm text-slate-500">Cadastre um membro da equipe de campo.</p>
+                <h2 className="font-display text-lg font-semibold text-text">Novo Produtor</h2>
+                <p className="text-sm text-text-muted">Cadastre um membro da equipe de campo.</p>
               </div>
               <button
                 type="button"
                 onClick={closeProdutorModal}
                 disabled={isSubmitting}
-                className="rounded-md p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50 cursor-pointer"
+                className="min-h-11 min-w-11 cursor-pointer rounded-lg p-2 text-text-muted transition-colors hover:bg-surface-soft hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50"
                 aria-label="Fechar"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
             <form onSubmit={handleCreateProdutor} className="space-y-4 px-6 py-5">
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">Nome</label>
-                <input
-                  type="text"
-                  className={INPUT_CLASS}
-                  value={produtorNome}
-                  onChange={(e) => setProdutorNome(e.target.value)}
-                  required
-                  disabled={isSubmitting}
-                  placeholder="Ex: João Silva"
-                />
-              </div>
+              <Field
+                id="produtor-nome"
+                type="text"
+                label="Nome"
+                value={produtorNome}
+                onChange={(e) => setProdutorNome(e.target.value)}
+                required
+                disabled={isSubmitting}
+                placeholder="Ex: João Silva"
+                autoComplete="name"
+              />
+              <Field
+                id="produtor-email"
+                type="email"
+                label="E-mail"
+                value={produtorEmail}
+                onChange={(e) => setProdutorEmail(e.target.value)}
+                required
+                disabled={isSubmitting}
+                placeholder="produtor@example.test"
+                autoComplete="email"
+              />
+              <Field
+                id="produtor-senha"
+                type="password"
+                label="Senha"
+                value={produtorSenha}
+                onChange={(e) => setProdutorSenha(e.target.value)}
+                required
+                minLength={6}
+                disabled={isSubmitting}
+                placeholder="••••••••"
+                autoComplete="new-password"
+              />
 
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">E-mail</label>
-                <input
-                  type="email"
-                  className={INPUT_CLASS}
-                  value={produtorEmail}
-                  onChange={(e) => setProdutorEmail(e.target.value)}
-                  required
-                  disabled={isSubmitting}
-                  placeholder="produtor@empresa.com.br"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">Senha</label>
-                <input
-                  type="password"
-                  className={INPUT_CLASS}
-                  value={produtorSenha}
-                  onChange={(e) => setProdutorSenha(e.target.value)}
-                  required
-                  minLength={6}
-                  disabled={isSubmitting}
-                  placeholder="••••••••"
-                />
-              </div>
-
-              <div className="flex gap-3 border-t border-slate-200 pt-5">
-                <button
+              <div className="flex gap-3 pt-2">
+                <Button
                   type="button"
                   onClick={closeProdutorModal}
                   disabled={isSubmitting}
-                  className="flex-1 rounded-md border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
+                  variant="secondary"
+                  className="flex-1"
                 >
                   Cancelar
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60 cursor-pointer"
+                  loading={isSubmitting}
+                  className="flex-1"
                 >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Cadastrando...
-                    </>
-                  ) : (
-                    'Cadastrar Produtor'
-                  )}
-                </button>
+                  {isSubmitting ? 'Cadastrando...' : 'Cadastrar Produtor'}
+                </Button>
               </div>
             </form>
-          </div>
+          </Card>
         </div>
       )}
 

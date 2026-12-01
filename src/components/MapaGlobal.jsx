@@ -4,6 +4,7 @@ import L from 'leaflet';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { supabase } from '../lib/supabase';
+import { loadOperationalMap } from '../lib/dashboardData';
 import EmptyState from './EmptyState';
 import Badge from './ui/Badge';
 
@@ -40,14 +41,8 @@ export default function MapaGlobal() {
       setLoading(true);
       setError(null);
 
-      const { data, error: fetchError } = await supabase
-        .from('colmeias')
-        .select('id, identificador, status, profiles!empresa_dona_id(nome), manejos(latitude, longitude, created_at)')
-        .eq('status', 'ativa');
-
-      if (fetchError) throw fetchError;
-
-      setColmeias(data || []);
+      const data = await loadOperationalMap(supabase);
+      setColmeias(data);
     } catch (err) {
       console.error('Erro ao buscar colmeias para o mapa global:', err.message);
       setError(err.message || 'Erro inesperado');

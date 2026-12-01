@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
-import { AlertCircle, Building2, Calendar, CircleCheck, Link2Off } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { AlertCircle, ArrowRight, Building2, Calendar, CircleCheck, Link2Off } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import EmptyState from '../../components/EmptyState';
+import Badge from '../../components/ui/Badge';
+import Card from '../../components/ui/Card';
+import ClienteIndicadores from '../../components/ClienteIndicadores';
 
 const INITIAL_STATE = {
   status: 'loading',
@@ -93,8 +97,12 @@ export default function ClienteHome() {
 
   if (state.status === 'loading') {
     return (
-      <div className="flex min-h-64 items-center justify-center">
-        <span className="h-8 w-8 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent" />
+      <div
+        className="flex min-h-64 items-center justify-center"
+        role="status"
+        aria-label="Carregando organização"
+      >
+        <span className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" aria-hidden="true" />
       </div>
     );
   }
@@ -102,7 +110,7 @@ export default function ClienteHome() {
   if (state.status === 'error') {
     return (
       <StatusCard
-        icon={<AlertCircle className="h-6 w-6" />}
+        icon={<AlertCircle className="h-6 w-6" aria-hidden="true" />}
         iconClasses="bg-red-100 text-red-700"
         title="Não foi possível carregar sua organização"
         description="Tente novamente mais tarde. Se o problema continuar, entre em contato com a Meliponi Brasil."
@@ -113,8 +121,8 @@ export default function ClienteHome() {
   if (state.status === 'unlinked') {
     return (
       <StatusCard
-        icon={<Link2Off className="h-6 w-6" />}
-        iconClasses="bg-slate-100 text-slate-700"
+        icon={<Link2Off className="h-6 w-6" aria-hidden="true" />}
+        iconClasses="bg-surface-soft text-text-muted"
         title="Vínculo indisponível"
         description="Sua conta está autenticada, mas ainda não está associada a uma organização cliente."
       />
@@ -125,32 +133,36 @@ export default function ClienteHome() {
   const isActive = cliente.ativo;
 
   return (
-    <section className="mx-auto max-w-3xl space-y-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <section className="mx-auto max-w-6xl space-y-6">
+      <Card className="p-6 sm:p-8">
         <div className="flex items-start gap-4">
-          <div className="rounded-xl bg-emerald-100 p-3 text-emerald-700">
-            <Building2 className="h-6 w-6" />
+          <div className="rounded-xl bg-surface-accent p-3 text-primary">
+            <Building2 className="h-6 w-6" aria-hidden="true" />
           </div>
-          <div>
-            <p className="text-sm font-medium text-slate-500">Organização cliente</p>
-            <h1 className="mt-1 text-2xl font-bold text-slate-900">{cliente.nome}</h1>
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-text-muted">Organização cliente</p>
+            <h1 className="mt-1 break-words font-display text-2xl font-semibold tracking-tight text-text">
+              {cliente.nome}
+            </h1>
           </div>
         </div>
 
         <div
           className={`mt-6 flex items-start gap-3 rounded-xl border p-4 ${
             isActive
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-              : 'border-amber-200 bg-amber-50 text-amber-900'
+              ? 'border-success/30 bg-success-soft text-success-foreground'
+              : 'border-warning/30 bg-warning-soft text-warning-foreground'
           }`}
         >
           {isActive ? (
-            <CircleCheck className="mt-0.5 h-5 w-5 flex-shrink-0" />
+            <CircleCheck className="mt-0.5 h-5 w-5 flex-shrink-0" aria-hidden="true" />
           ) : (
-            <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0" />
+            <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0" aria-hidden="true" />
           )}
           <div>
-            <p className="font-semibold">{isActive ? 'Organização ativa' : 'Organização inativa'}</p>
+            <Badge variant={isActive ? 'success' : 'warning'}>
+              {isActive ? 'Organização ativa' : 'Organização inativa'}
+            </Badge>
             <p className="mt-1 text-sm">
               {isActive
                 ? 'Seu acesso básico à organização está disponível.'
@@ -160,13 +172,14 @@ export default function ClienteHome() {
         </div>
 
         {!isActive && (
-          <p className="mt-6 text-sm text-slate-500">
+          <p className="mt-6 text-sm leading-6 text-text-muted">
             Esta área confirma somente seu vínculo organizacional. Dados de colmeias, manejos e
             relatórios ainda não estão disponíveis.
           </p>
         )}
-      </div>
+      </Card>
 
+      {isActive && <ClienteIndicadores key={cliente.id} cliente={cliente} />}
       {isActive && <AdoptionsSection state={adoptionsState} />}
     </section>
   );
@@ -174,16 +187,17 @@ export default function ClienteHome() {
 
 function AdoptionsSection({ state }) {
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-      <div>
-        <p className="text-sm font-medium text-slate-500">Adoções</p>
-        <h2 className="mt-1 text-xl font-bold text-slate-900">Suas adoções</h2>
-      </div>
+    <section>
+      <Card className="p-6 sm:p-8">
+        <div>
+          <p className="text-sm font-medium text-text-muted">Adoções</p>
+          <h2 className="mt-1 font-display text-xl font-semibold text-text">Suas adoções</h2>
+        </div>
 
       {state.status === 'loading' && (
         <div className="flex min-h-40 flex-col items-center justify-center gap-3" role="status">
-          <span className="h-7 w-7 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent" />
-          <p className="text-sm text-slate-500">Carregando suas adoções...</p>
+          <span className="h-7 w-7 animate-spin rounded-full border-4 border-primary border-t-transparent" aria-hidden="true" />
+          <p className="text-sm text-text-muted">Carregando suas adoções...</p>
         </div>
       )}
 
@@ -192,7 +206,7 @@ function AdoptionsSection({ state }) {
           className="mt-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800"
           role="alert"
         >
-          <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0" />
+          <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0" aria-hidden="true" />
           <div>
             <p className="font-semibold">Não foi possível carregar suas adoções</p>
             <p className="mt-1 text-sm">Tente novamente mais tarde.</p>
@@ -220,50 +234,56 @@ function AdoptionsSection({ state }) {
                 key={adocao.id}
                 className={`rounded-xl border p-4 ${
                   isCurrent
-                    ? 'border-emerald-200 bg-emerald-50'
-                    : 'border-slate-200 bg-slate-50'
+                    ? 'border-success/30 bg-success-soft'
+                    : 'border-border/30 bg-surface-soft'
                 }`}
               >
-                <div className="flex items-start gap-3">
-                  <Calendar
-                    className={`mt-0.5 h-5 w-5 flex-shrink-0 ${
-                      isCurrent ? 'text-emerald-700' : 'text-slate-500'
-                    }`}
-                  />
-                  <div>
-                    <p
-                      className={`font-semibold ${
-                        isCurrent ? 'text-emerald-900' : 'text-slate-900'
+                <Link
+                  to={`/cliente/adocoes/${adocao.id}`}
+                  className="flex items-center justify-between gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <div className="flex items-start gap-3">
+                    <Calendar
+                      className={`mt-0.5 h-5 w-5 flex-shrink-0 ${
+                        isCurrent ? 'text-success-foreground' : 'text-text-muted'
                       }`}
-                    >
-                      {isCurrent ? 'Adoção vigente' : 'Adoção encerrada'}
-                    </p>
-                    <p className={`mt-1 text-sm ${isCurrent ? 'text-emerald-800' : 'text-slate-600'}`}>
-                      {isCurrent
-                        ? adocao.fim === null
-                          ? `Desde ${formatDate(adocao.inicio)}`
-                          : `Vigente até ${formatDate(adocao.fim)}`
-                        : `${formatDate(adocao.inicio)} → ${formatDate(adocao.fim)}`}
-                    </p>
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <Badge variant={isCurrent ? 'success' : 'neutral'}>
+                        {isCurrent ? 'Adoção vigente' : 'Adoção encerrada'}
+                      </Badge>
+                      <p className={`mt-1 break-words text-sm ${isCurrent ? 'text-success-foreground' : 'text-text-muted'}`}>
+                        {isCurrent
+                          ? adocao.fim === null
+                            ? `Desde ${formatDate(adocao.inicio)}`
+                            : `Vigente até ${formatDate(adocao.fim)}`
+                          : `${formatDate(adocao.inicio)} → ${formatDate(adocao.fim)}`}
+                      </p>
+                    </div>
                   </div>
-                </div>
+                  <ArrowRight className="h-5 w-5 flex-shrink-0 text-text-muted" aria-hidden="true" />
+                </Link>
               </li>
             );
           })}
         </ul>
       )}
+      </Card>
     </section>
   );
 }
 
 function StatusCard({ icon, iconClasses, title, description }) {
   return (
-    <section className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-      <div className={`mx-auto flex h-12 w-12 items-center justify-center rounded-xl ${iconClasses}`}>
-        {icon}
-      </div>
-      <h1 className="mt-5 text-xl font-semibold text-slate-900">{title}</h1>
-      <p className="mt-3 text-sm leading-6 text-slate-600">{description}</p>
+    <section className="mx-auto max-w-xl">
+      <Card className="p-8 text-center">
+        <div className={`mx-auto flex h-12 w-12 items-center justify-center rounded-xl ${iconClasses}`}>
+          {icon}
+        </div>
+        <h1 className="mt-5 font-display text-xl font-semibold text-text">{title}</h1>
+        <p className="mt-3 text-sm leading-6 text-text-muted">{description}</p>
+      </Card>
     </section>
   );
 }

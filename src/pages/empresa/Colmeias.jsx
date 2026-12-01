@@ -1,24 +1,20 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Box, Loader2 } from 'lucide-react';
+import { Box } from 'lucide-react';
 import { supabase, updateColmeiaStatus } from '../../lib/supabase';
 import { useAuth } from '../../hooks/useAuth';
 import QrCodeModal from '../../components/QrCodeModal';
 import ColmeiaStatusSelect from '../../components/ColmeiaStatusSelect';
 import ConfirmModal from '../../components/ConfirmModal';
 import EmptyState from '../../components/EmptyState';
+import Button from '../../components/ui/Button';
+import Card from '../../components/ui/Card';
 import { notifyError, notifySuccess } from '../../utils/toastHandler';
-
-const INPUT_CLASS =
-  'block w-full rounded-md border border-slate-300 bg-white p-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 disabled:bg-slate-50 disabled:opacity-50';
 
 export default function Colmeias() {
   const { profile } = useAuth();
   const [colmeias, setColmeias] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [identificador, setIdentificador] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [qrCodeData, setQrCodeData] = useState(null);
   const [updatingStatusId, setUpdatingStatusId] = useState(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -46,39 +42,6 @@ export default function Colmeias() {
       notifyError('Erro ao carregar colmeias: ' + err.message);
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleCreateColmeia = async (e) => {
-    e.preventDefault();
-    if (!profile?.id) return;
-
-    setIsSubmitting(true);
-
-    try {
-      const { error } = await supabase.from('colmeias').insert([
-        {
-          identificador: identificador,
-          empresa_dona_id: profile.id,
-        },
-      ]);
-
-      if (error) throw error;
-
-      setIdentificador('');
-      setIsModalOpen(false);
-      notifySuccess('Colmeia registrada com sucesso!');
-      fetchColmeias(profile.id);
-    } catch (err) {
-      console.error('Erro ao criar colmeia:', err.message);
-
-      if (err.message.includes('duplicate key value')) {
-        notifyError('Já existe uma colmeia com este identificador. Digite um código único.');
-      } else {
-        notifyError('Erro ao registrar colmeia: ' + err.message);
-      }
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -141,43 +104,32 @@ export default function Colmeias() {
     }
   };
 
-  const closeModal = () => {
-    if (isSubmitting) return;
-    setIsModalOpen(false);
-    setIdentificador('');
-  };
-
   return (
-    <div className="min-w-0 max-w-full p-4 sm:p-6">
+    <div className="min-w-0 max-w-full">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold text-gray-800">Gestão de Colmeias</h1>
-        <button
-          type="button"
-          onClick={() => setIsModalOpen(true)}
-          className="cursor-pointer rounded-md bg-emerald-600 px-4 py-2 text-white transition hover:bg-emerald-700"
-        >
-          + Nova Colmeia
-        </button>
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-text">Gestão de Colmeias</h1>
+
       </div>
 
       {/* Visão Mobile — Cards */}
       <div className="grid gap-4 md:hidden">
         {loading ? (
-          <div className="rounded-lg border bg-white p-6 text-center text-slate-500 shadow animate-pulse">
+          <Card className="animate-pulse p-6 text-center text-text-muted">
             Carregando...
-          </div>
+          </Card>
         ) : colmeias.length === 0 ? (
-          <div className="rounded-lg border bg-white shadow">
+          <Card>
             <EmptyState
               icon={Box}
-              subtitle="Cadastre uma nova colmeia para começar a rastrear sua operação."
+              title="Nenhuma colmeia cadastrada" subtitle="O cadastro inicial de colmeias é feito pela administração."
             />
-          </div>
+          </Card>
         ) : (
           colmeias.map((colmeia) => (
-            <article key={colmeia.id} className="rounded-lg border bg-white p-4 shadow">
+            <article key={colmeia.id}>
+              <Card className="p-4">
               <div className="flex items-center justify-between gap-3">
-                <h3 className="text-base font-bold text-gray-900">{colmeia.identificador}</h3>
+                <h3 className="break-words text-base font-semibold text-text">{colmeia.identificador}</h3>
                 <ColmeiaStatusSelect
                   value={colmeia.status}
                   onChange={(e) => handleStatusChange(colmeia.id, e.target.value)}
@@ -188,50 +140,51 @@ export default function Colmeias() {
               <div className="mt-4 flex flex-col gap-2">
                 <Link
                   to={`/empresa/colmeias/${colmeia.id}`}
-                  className="rounded border bg-slate-50 py-2 text-center text-sm font-medium text-blue-600 transition hover:bg-blue-50"
+                  className="flex min-h-11 items-center justify-center rounded-lg bg-surface-soft px-3 py-2 text-center text-sm font-semibold text-primary transition hover:bg-brand-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                   Ver Detalhes
                 </Link>
                 <button
                   type="button"
                   onClick={() => setQrCodeData(colmeia)}
-                  className="cursor-pointer rounded border bg-slate-50 py-2 text-center text-sm font-medium text-blue-600 transition hover:bg-blue-50"
+                  className="min-h-11 cursor-pointer rounded-lg border border-border bg-surface px-3 py-2 text-center text-sm font-semibold text-primary transition hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                   Ver QR Code
                 </button>
                 <button
                   type="button"
                   onClick={() => handleOpenDeleteModal(colmeia)}
-                  className="cursor-pointer rounded border border-red-100 bg-red-50 py-2 text-center text-sm font-medium text-red-600 transition hover:bg-red-100"
+                  className="min-h-11 cursor-pointer rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-center text-sm font-semibold text-red-700 transition hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
                 >
                   Remover
                 </button>
               </div>
+              </Card>
             </article>
           ))
         )}
       </div>
 
       {/* Visão Desktop — Tabela */}
-      <div className="hidden min-w-0 max-w-full overflow-x-auto rounded-lg bg-white shadow md:block">
-        <table className="min-w-[640px] w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
+      <Card className="hidden min-w-0 max-w-full overflow-x-auto p-0 md:block">
+        <table className="min-w-[640px] w-full divide-y divide-border/30">
+          <thead className="bg-surface-soft">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+              <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-text-muted">
                 Identificador
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+              <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-text-muted">
                 Status
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+              <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-text-muted">
                 Ações
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200 bg-white">
+          <tbody className="divide-y divide-border/30 bg-surface">
             {loading ? (
               <tr>
-                <td colSpan="3" className="px-6 py-4 text-center text-slate-500">
+                <td colSpan="3" className="px-6 py-4 text-center text-text-muted">
                   Carregando...
                 </td>
               </tr>
@@ -240,17 +193,17 @@ export default function Colmeias() {
                 <td colSpan="3" className="px-6 py-4">
                   <EmptyState
                     icon={Box}
-                    subtitle="Cadastre uma nova colmeia para começar a rastrear sua operação."
+                    title="Nenhuma colmeia cadastrada" subtitle="O cadastro inicial de colmeias é feito pela administração."
                   />
                 </td>
               </tr>
             ) : (
               colmeias.map((colmeia) => (
                 <tr key={colmeia.id}>
-                  <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-900">
+                  <td className="break-words px-6 py-4 text-sm font-medium text-text">
                     {colmeia.identificador}
                   </td>
-                  <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
+                  <td className="whitespace-nowrap px-6 py-4 text-sm text-text-muted">
                     <ColmeiaStatusSelect
                       value={colmeia.status}
                       onChange={(e) => handleStatusChange(colmeia.id, e.target.value)}
@@ -261,21 +214,21 @@ export default function Colmeias() {
                     <div className="flex flex-wrap gap-3">
                       <Link
                         to={`/empresa/colmeias/${colmeia.id}`}
-                        className="cursor-pointer rounded p-2 text-blue-600 transition hover:bg-blue-50 hover:text-blue-900"
+                        className="inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-primary transition hover:bg-surface-soft hover:text-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                       >
                         Ver Detalhes
                       </Link>
                       <button
                         type="button"
                         onClick={() => setQrCodeData(colmeia)}
-                        className="cursor-pointer rounded p-2 text-blue-600 transition hover:bg-blue-50 hover:text-blue-900"
+                        className="inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-primary transition hover:bg-surface-soft hover:text-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                       >
                         Ver QR Code
                       </button>
                       <button
                         type="button"
                         onClick={() => handleOpenDeleteModal(colmeia)}
-                        className="cursor-pointer rounded p-2 text-red-600 transition hover:bg-red-50 hover:text-red-900"
+                        className="inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-red-700 transition hover:bg-red-50 hover:text-red-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
                       >
                         Remover
                       </button>
@@ -286,54 +239,7 @@ export default function Colmeias() {
             )}
           </tbody>
         </table>
-      </div>
-
-      {isModalOpen && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-lg bg-white p-6">
-            <h2 className="mb-4 text-xl font-bold">Registrar Nova Colmeia</h2>
-            <form onSubmit={handleCreateColmeia}>
-              <div className="mb-4">
-                <label className="mb-1 block text-sm font-medium text-gray-700">
-                  Identificador (Ex: COL-001)
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={identificador}
-                  onChange={(e) => setIdentificador(e.target.value)}
-                  disabled={isSubmitting}
-                  className={INPUT_CLASS}
-                />
-              </div>
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  disabled={isSubmitting}
-                  className="cursor-pointer rounded-md px-4 py-2 text-gray-600 hover:bg-gray-100 disabled:opacity-50"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="flex cursor-pointer items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-700 disabled:opacity-60"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Salvando...
-                    </>
-                  ) : (
-                    'Salvar'
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      </Card>
 
       <QrCodeModal colmeia={qrCodeData} onClose={() => setQrCodeData(null)} />
 

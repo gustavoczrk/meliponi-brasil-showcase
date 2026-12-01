@@ -1,4 +1,6 @@
-import { AlertTriangle, Loader2 } from 'lucide-react';
+import { useEffect, useId } from 'react';
+import { AlertTriangle } from 'lucide-react';
+import Button from './ui/Button';
 
 /**
  * @param {{
@@ -9,6 +11,7 @@ import { AlertTriangle, Loader2 } from 'lucide-react';
  *   message: string,
  *   isLoading?: boolean,
  *   confirmText?: string,
+ *   confirmVariant?: 'primary' | 'destructive',
  * }} props
  */
 export default function ConfirmModal({
@@ -19,21 +22,42 @@ export default function ConfirmModal({
   message,
   isLoading = false,
   confirmText = 'Confirmar',
+  confirmVariant = 'destructive',
 }) {
-  if (!isOpen) return null;
+  const titleId = useId();
+  const messageId = useId();
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && !isLoading) {
+        onClose();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isLoading, isOpen, onClose]);
 
   const handleClose = () => {
     if (isLoading) return;
     onClose();
   };
 
+  if (!isOpen) return null;
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-brand-deep/60 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="confirm-modal-title"
-      aria-describedby="confirm-modal-message"
+      aria-labelledby={titleId}
+      aria-describedby={messageId}
+      aria-busy={isLoading || undefined}
     >
       <button
         type="button"
@@ -44,46 +68,49 @@ export default function ConfirmModal({
         tabIndex={-1}
       />
 
-      <div className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+      <div className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-border/30 bg-surface p-5 shadow-lg sm:p-6">
         <div className="flex gap-4">
-          <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-red-50">
-            <AlertTriangle className="h-5 w-5 text-red-600" aria-hidden="true" />
+          <div
+            className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full ${
+              confirmVariant === 'destructive' ? 'bg-danger-soft' : 'bg-primary/10'
+            }`}
+          >
+            <AlertTriangle
+              className={`h-5 w-5 ${confirmVariant === 'destructive' ? 'text-danger' : 'text-primary'}`}
+              aria-hidden="true"
+            />
           </div>
 
           <div className="min-w-0 flex-1">
-            <h2 id="confirm-modal-title" className="text-lg font-semibold text-slate-900">
+            <h2 id={titleId} className="break-words text-lg font-semibold text-text">
               {title}
             </h2>
-            <p id="confirm-modal-message" className="mt-2 text-sm leading-relaxed text-slate-600">
+            <p id={messageId} className="mt-2 break-words text-sm leading-relaxed text-text-muted">
               {message}
             </p>
           </div>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
-          <button
+        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <Button
             type="button"
+            variant="secondary"
             onClick={handleClose}
             disabled={isLoading}
-            className="cursor-pointer rounded-md border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
+            className="w-full sm:w-auto"
+            autoFocus
           >
             Cancelar
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant={confirmVariant}
             onClick={onConfirm}
-            disabled={isLoading}
-            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-md bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-60"
+            loading={isLoading}
+            className="w-full sm:w-auto"
           >
-            {isLoading ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Processando...
-              </>
-            ) : (
-              confirmText
-            )}
-          </button>
+            {isLoading ? 'Processando...' : confirmText}
+          </Button>
         </div>
       </div>
     </div>

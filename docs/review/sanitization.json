@@ -1,0 +1,137 @@
+{
+  "status": "PASS",
+  "at": "2026-11-27T14:36:38.002Z",
+  "filesReviewed": 192,
+  "pngMetadataChecks": [
+    {
+      "file": "docs/images/admin-dashboard.png",
+      "width": 1440,
+      "height": 1050,
+      "metadata": [],
+      "sha256": "fdc50f4c6443dddf692bf8d40a885c846c6055cca8bd5a6763634c92db1ce2bd"
+    },
+    {
+      "file": "docs/images/hive-timeline.png",
+      "width": 1440,
+      "height": 1100,
+      "metadata": [],
+      "sha256": "80656fd6b7b8366d510fc188adcc99c94e82945fcc812c085554d0f0c65cbc7c"
+    },
+    {
+      "file": "public/apple-touch-icon.png",
+      "width": 180,
+      "height": 180,
+      "metadata": [],
+      "sha256": "47b881d94c43bb850057f4d77b3f270365631d042ff24b3fc18be85a4a8d205c"
+    },
+    {
+      "file": "public/favicon.png",
+      "width": 64,
+      "height": 64,
+      "metadata": [],
+      "sha256": "a437ef63d43f7f3b6b87e22ef333a3b5771ce351f288329794d66d7618c6193b"
+    },
+    {
+      "file": "public/pwa-192x192.png",
+      "width": 192,
+      "height": 192,
+      "metadata": [],
+      "sha256": "557dee4308c306270e6db9c84d318bc411f7e4322f9f6f42e2bc67c7d898a616"
+    },
+    {
+      "file": "public/pwa-512x512-maskable.png",
+      "width": 512,
+      "height": 512,
+      "metadata": [],
+      "sha256": "5524d2c36cc5dfe1780fce2ce25b347d84ca8b3a8ca4247c52391382bd054de8"
+    },
+    {
+      "file": "public/pwa-512x512.png",
+      "width": 512,
+      "height": 512,
+      "metadata": [],
+      "sha256": "8a8d976ce3ccfc2364f05519c092ade8e51c287f1d28c444a3891e9521b23fe9"
+    },
+    {
+      "file": "src/assets/logos/MELIPONI-LOGO-HORIZONTAL-DEEP-GREEN-CENTRALIZADA@4x-8.png",
+      "width": 2560,
+      "height": 1145,
+      "metadata": [],
+      "sha256": "b83dd90941e5be6384ebe872c75dc56624751d35cc238dab6ada30ea96c7d1d4"
+    },
+    {
+      "file": "src/assets/logos/MELIPONI-LOGO-HORIZONTAL-WHITE-CENTRALIZADA@4x-8.png",
+      "width": 2560,
+      "height": 1145,
+      "metadata": [],
+      "sha256": "b0f659d5184eab0fc7a8f699c0510e0a1dacb3a7402090d0238aa5ed7c180224"
+    },
+    {
+      "file": "docs/images/adoptions.png",
+      "width": 1440,
+      "height": 1050,
+      "metadata": [],
+      "sha256": "b3b50c44cb187b72bdcb5efd1aefc46970de3f9adee6511af6875c4c6b4a3827"
+    },
+    {
+      "file": "docs/images/client-indicators.png",
+      "width": 1440,
+      "height": 1100,
+      "metadata": [],
+      "sha256": "35322e77aed1b59e33080a8e6acb07758b606c42633eb9fe11250adcfa5e11f2"
+    },
+    {
+      "file": "docs/images/division-lineage.png",
+      "width": 1440,
+      "height": 1050,
+      "metadata": [],
+      "sha256": "619d3b2616a7d7cb6bb0aa03cde7798dc7308580ae16b59496dd332c357feee6"
+    },
+    {
+      "file": "docs/images/hives-team.png",
+      "width": 1440,
+      "height": 1050,
+      "metadata": [],
+      "sha256": "0833ddf00d56df7d7ccb9d63fd2f84b060a3a64490b1d3b45b4f6fe9fa5b1ba1"
+    },
+    {
+      "file": "docs/images/producer-mobile.png",
+      "width": 390,
+      "height": 1120,
+      "metadata": [],
+      "sha256": "067ebc6f00f47cf6c7c5ea760ceef63d6f17238a962c862bf8bc0d6e80f02a97"
+    },
+    {
+      "file": "docs/images/producer-records-mobile.png",
+      "width": 390,
+      "height": 1000,
+      "metadata": [],
+      "sha256": "dcc1afe969f1ba9420d5171f047926cf791b0e19fbc0cb3895bdd9b0c3909aa9"
+    },
+    {
+      "file": "docs/images/properties-allocations.png",
+      "width": 1440,
+      "height": 1050,
+      "metadata": [],
+      "sha256": "8349873e5cdf5b4a75b7cfb7db9ac60ebd404cdf0b36ba38578b06e326081d39"
+    },
+    {
+      "file": "src/assets/symbols/MELIPONI-SIMBOLO-ISOLADO-WHITE@4x-8.png",
+      "width": 1144,
+      "height": 1144,
+      "metadata": [],
+      "sha256": "421d04ee802c01104456e092eb9db5cab0bd141a36eaa1b0ccd340b7080ac86b"
+    }
+  ],
+  "linksChecked": 47,
+  "ignoredPaths": [
+    ".runtime/ (synthetic actors/browser diagnostics; local only)",
+    "dist/",
+    "node_modules/",
+    "supabase/.branches/",
+    "supabase/.temp/"
+  ],
+  "ignoredContentScope": "Generated dist scanned for forbidden hosted configuration; package metadata inspected; dependency/cache/browser internals not secret-scanned wholesale. Local actor file contains only generated local credentials, intentionally ignored.",
+  "indexUnchanged": true,
+  "findings": []
+}

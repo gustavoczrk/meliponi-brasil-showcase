@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Mail, ArrowLeft, AlertCircle, CheckCircle } from 'lucide-react';
 import { requestPasswordReset } from '../lib/supabase';
 import { notifyError } from '../utils/toastHandler';
+import AuthShell from '../components/AuthShell';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
@@ -28,75 +29,85 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-6">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <Link
-          to="/login"
-          className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition-colors hover:text-emerald-700"
+    <AuthShell>
+      <Link
+        to="/login"
+        className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        Voltar ao login
+      </Link>
+
+      <h1 className="font-display text-2xl font-semibold tracking-tight text-text sm:text-3xl">
+        Recuperar senha
+      </h1>
+      <p className="mt-2 text-sm leading-6 text-text-muted">
+        Informe seu e-mail corporativo. Enviaremos um link para redefinir sua senha.
+      </p>
+
+      {sent ? (
+        <div
+          className="mt-6 flex items-start gap-3 rounded-xl border border-brand-medium/40 bg-surface-soft p-4 text-primary"
+          role="status"
+          aria-live="polite"
         >
-          <ArrowLeft className="h-4 w-4" />
-          Voltar ao login
-        </Link>
+          <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-brand-medium" aria-hidden="true" />
+          <p className="text-sm leading-6">
+            Se o e-mail <strong>{email}</strong> estiver cadastrado, você receberá as instruções em
+            instantes. Verifique também a caixa de spam.
+          </p>
+        </div>
+      ) : (
+        <>
+          {error && (
+            <div
+              className="mt-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700"
+              role="alert"
+              aria-live="assertive"
+            >
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+              <span className="text-sm font-medium">{error}</span>
+            </div>
+          )}
 
-        <h1 className="text-2xl font-bold text-slate-900">Recuperar senha</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Informe seu e-mail corporativo. Enviaremos um link para redefinir sua senha.
-        </p>
-
-        {sent ? (
-          <div className="mt-6 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800">
-            <CheckCircle className="mt-0.5 h-5 w-5 flex-shrink-0" />
-            <p className="text-sm">
-              Se o e-mail <strong>{email}</strong> estiver cadastrado, você receberá as instruções em
-              instantes. Verifique também a caixa de spam.
-            </p>
-          </div>
-        ) : (
-          <>
-            {error && (
-              <div className="mt-6 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
-                <AlertCircle className="h-5 w-5 flex-shrink-0" />
-                <span className="text-sm font-medium">{error}</span>
+          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+            <div>
+              <label htmlFor="email" className="mb-1.5 block text-sm font-semibold text-text">
+                E-mail corporativo
+              </label>
+              <div className="relative">
+                <Mail className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-text-muted" aria-hidden="true" />
+                <input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={loading}
+                  autoComplete="email"
+                  className="min-h-12 w-full rounded-xl border border-border/50 bg-surface py-3 pl-11 pr-4 text-text outline-none transition-colors placeholder:text-text-muted/60 hover:border-primary/60 focus:border-primary focus:ring-2 focus:ring-focus/20 disabled:cursor-not-allowed disabled:bg-surface-soft disabled:text-text-muted disabled:opacity-70"
+                  placeholder="usuario@example.test"
+                  required
+                />
               </div>
-            )}
+            </div>
 
-            <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-              <div>
-                <label htmlFor="email" className="mb-1.5 block text-sm font-semibold text-slate-700">
-                  E-mail corporativo
-                </label>
-                <div className="relative">
-                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
-                    <Mail className="h-5 w-5 text-slate-400" />
-                  </div>
-                  <input
-                    id="email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    disabled={loading}
-                    className="w-full rounded-xl border border-slate-300 py-3 pl-11 pr-4 transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:bg-slate-50"
-                    placeholder="usuario@empresa.com.br"
-                    required
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 font-bold text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
-              >
-                {loading ? (
-                  <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                ) : (
-                  'Enviar link de recuperação'
-                )}
-              </button>
-            </form>
-          </>
-        )}
-      </div>
-    </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-semibold text-primary-foreground transition-colors hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {loading ? (
+                <>
+                  <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" aria-hidden="true" />
+                  Enviando...
+                </>
+              ) : (
+                'Enviar link de recuperação'
+              )}
+            </button>
+          </form>
+        </>
+      )}
+    </AuthShell>
   );
 }

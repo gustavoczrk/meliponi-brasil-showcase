@@ -1,0 +1,5 @@
+{
+  "status": "PASS",
+  "case": "Pre-existing reserved identity refuses integration run before try/finally; sentinel preserved",
+  "localOnly": true
+}

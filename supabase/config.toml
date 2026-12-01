@@ -1,17 +1,17 @@
 # Local-only configuration for meliponi-brasil-showcase.
 # Do not add hosted project references, remote URLs, or credentials here.
-project_id = "meliponi-brasil-showcase"
+project_id = "meliponi-showcase-r9"
 
 [api]
 enabled = true
-port = 55321
+port = 57321
 schemas = ["public", "graphql_public"]
 extra_search_path = ["public", "extensions"]
 max_rows = 1000
 
 [db]
-port = 55322
-shadow_port = 55320
+port = 57322
+shadow_port = 57320
 major_version = 17
 
 [db.migrations]
@@ -24,12 +24,12 @@ sql_paths = []
 
 [studio]
 enabled = true
-port = 55323
+port = 57323
 api_url = "http://127.0.0.1"
 
 [local_smtp]
 enabled = true
-port = 55324
+port = 57324
 
 [edge_runtime]
 enabled = true
@@ -37,7 +37,7 @@ inspector_port = 8183
 
 [analytics]
 enabled = true
-port = 55327
+port = 57327
 backend = "postgres"
 
 [auth]

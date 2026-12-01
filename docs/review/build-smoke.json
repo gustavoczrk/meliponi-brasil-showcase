@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "at": "2026-11-27T14:25:50.673Z",
+  "checks": [
+    {
+      "name": "1440 native compiled login without fixture",
+      "status": "PASS"
+    },
+    {
+      "name": "1440 native internal navigation and POP",
+      "status": "PASS"
+    },
+    {
+      "name": "390 native compiled login without fixture",
+      "status": "PASS"
+    },
+    {
+      "name": "390 native internal navigation and POP",
+      "status": "PASS"
+    },
+    {
+      "name": "Native first SW controls package without automatic reload",
+      "status": "PASS"
+    }
+  ],
+  "fixtures": false,
+  "externalRequests": [],
+  "runtimeErrors": [],
+  "limits": "Compiled unauthenticated routes and native first service worker on loopback. Not authenticated flows, update coordination between versions or a physical device."
+}

@@ -1,0 +1,92 @@
+{
+  "status": "PASS",
+  "at": "2026-11-27T14:30:57.112Z",
+  "checks": [
+    {
+      "name": "admin-dashboard",
+      "status": "PASS"
+    },
+    {
+      "name": "hives-team",
+      "status": "PASS"
+    },
+    {
+      "name": "properties-allocations",
+      "status": "PASS"
+    },
+    {
+      "name": "adoptions",
+      "status": "PASS"
+    },
+    {
+      "name": "hive-timeline",
+      "status": "PASS"
+    },
+    {
+      "name": "division-lineage",
+      "status": "PASS"
+    },
+    {
+      "name": "producer-mobile",
+      "status": "PASS"
+    },
+    {
+      "name": "producer-records-mobile",
+      "status": "PASS"
+    },
+    {
+      "name": "client-indicators",
+      "status": "PASS"
+    }
+  ],
+  "images": [
+    {
+      "file": "docs/images/admin-dashboard.png",
+      "width": 1440,
+      "height": 1050
+    },
+    {
+      "file": "docs/images/hives-team.png",
+      "width": 1440,
+      "height": 1050
+    },
+    {
+      "file": "docs/images/properties-allocations.png",
+      "width": 1440,
+      "height": 1050
+    },
+    {
+      "file": "docs/images/adoptions.png",
+      "width": 1440,
+      "height": 1050
+    },
+    {
+      "file": "docs/images/hive-timeline.png",
+      "width": 1440,
+      "height": 1100
+    },
+    {
+      "file": "docs/images/division-lineage.png",
+      "width": 1440,
+      "height": 1050
+    },
+    {
+      "file": "docs/images/producer-mobile.png",
+      "width": 390,
+      "height": 1120
+    },
+    {
+      "file": "docs/images/producer-records-mobile.png",
+      "width": 390,
+      "height": 1000
+    },
+    {
+      "file": "docs/images/client-indicators.png",
+      "width": 1440,
+      "height": 1100
+    }
+  ],
+  "runtimeErrors": [],
+  "externalRequests": [],
+  "limits": "Real compiled showcase components with synthetic Auth/API/receipts/camera; local illustrative map tiles. No backend requests or sends. Not physical-device or production acceptance."
+}

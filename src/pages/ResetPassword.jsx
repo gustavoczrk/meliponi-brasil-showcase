@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Lock, AlertCircle } from 'lucide-react';
 import { supabase, updatePassword } from '../lib/supabase';
 import { notifyError, notifySuccess } from '../utils/toastHandler';
+import AuthShell from '../components/AuthShell';
 
 export default function ResetPassword() {
   const navigate = useNavigate();
@@ -79,103 +80,115 @@ export default function ResetPassword() {
 
   if (checkingSession) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <span className="h-8 w-8 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent" />
-      </div>
+      <AuthShell>
+        <div className="flex min-h-40 flex-col items-center justify-center gap-4 text-text-muted" role="status" aria-live="polite">
+          <span className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" aria-hidden="true" />
+          <span className="text-sm font-medium">Validando link...</span>
+        </div>
+      </AuthShell>
     );
   }
 
   if (!isRecoverySession) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-6">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <AlertCircle className="mx-auto mb-4 h-12 w-12 text-amber-500" />
-          <h1 className="text-xl font-bold text-slate-900">Link inválido ou expirado</h1>
-          <p className="mt-2 text-sm text-slate-600">
+      <AuthShell>
+        <div className="text-center" role="alert">
+          <AlertCircle className="mx-auto mb-4 h-12 w-12 text-red-600" aria-hidden="true" />
+          <h1 className="font-display text-xl font-semibold text-text sm:text-2xl">
+            Link inválido ou expirado
+          </h1>
+          <p className="mt-2 text-sm leading-6 text-text-muted">
             Solicite um novo link de recuperação de senha.
           </p>
           <Link
             to="/esqueci-senha"
-            className="mt-6 inline-flex rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white hover:bg-emerald-700"
+            className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             Recuperar senha
           </Link>
         </div>
-      </div>
+      </AuthShell>
     );
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-6">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-bold text-slate-900">Nova senha</h1>
-        <p className="mt-2 text-sm text-slate-600">Defina uma nova senha para sua conta.</p>
+    <AuthShell>
+      <h1 className="font-display text-2xl font-semibold tracking-tight text-text sm:text-3xl">
+        Nova senha
+      </h1>
+      <p className="mt-2 text-sm leading-6 text-text-muted">
+        Defina uma nova senha para sua conta.
+      </p>
 
-        {error && (
-          <div className="mt-6 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
-            <AlertCircle className="h-5 w-5 flex-shrink-0" />
-            <span className="text-sm font-medium">{error}</span>
+      {error && (
+        <div
+          className="mt-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700"
+          role="alert"
+          aria-live="assertive"
+        >
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+          <span className="text-sm font-medium">{error}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+        <div>
+          <label htmlFor="password" className="mb-1.5 block text-sm font-semibold text-text">
+            Nova senha
+          </label>
+          <div className="relative">
+            <Lock className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-text-muted" aria-hidden="true" />
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              disabled={loading}
+              autoComplete="new-password"
+              className="min-h-12 w-full rounded-xl border border-border/50 bg-surface py-3 pl-11 pr-4 text-text outline-none transition-colors placeholder:text-text-muted/60 hover:border-primary/60 focus:border-primary focus:ring-2 focus:ring-focus/20 disabled:cursor-not-allowed disabled:bg-surface-soft disabled:text-text-muted disabled:opacity-70"
+              placeholder="••••••••"
+              minLength={6}
+              required
+            />
           </div>
-        )}
+        </div>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-          <div>
-            <label htmlFor="password" className="mb-1.5 block text-sm font-semibold text-slate-700">
-              Nova senha
-            </label>
-            <div className="relative">
-              <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
-                <Lock className="h-5 w-5 text-slate-400" />
-              </div>
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={loading}
-                className="w-full rounded-xl border border-slate-300 py-3 pl-11 pr-4 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                placeholder="••••••••"
-                minLength={6}
-                required
-              />
-            </div>
+        <div>
+          <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-semibold text-text">
+            Confirmar senha
+          </label>
+          <div className="relative">
+            <Lock className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-text-muted" aria-hidden="true" />
+            <input
+              id="confirmPassword"
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              disabled={loading}
+              autoComplete="new-password"
+              className="min-h-12 w-full rounded-xl border border-border/50 bg-surface py-3 pl-11 pr-4 text-text outline-none transition-colors placeholder:text-text-muted/60 hover:border-primary/60 focus:border-primary focus:ring-2 focus:ring-focus/20 disabled:cursor-not-allowed disabled:bg-surface-soft disabled:text-text-muted disabled:opacity-70"
+              placeholder="••••••••"
+              minLength={6}
+              required
+            />
           </div>
+        </div>
 
-          <div>
-            <label htmlFor="confirmPassword" className="mb-1.5 block text-sm font-semibold text-slate-700">
-              Confirmar senha
-            </label>
-            <div className="relative">
-              <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
-                <Lock className="h-5 w-5 text-slate-400" />
-              </div>
-              <input
-                id="confirmPassword"
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                disabled={loading}
-                className="w-full rounded-xl border border-slate-300 py-3 pl-11 pr-4 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                placeholder="••••••••"
-                minLength={6}
-                required
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 font-bold text-white hover:bg-emerald-700 disabled:opacity-70"
-          >
-            {loading ? (
-              <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-            ) : (
-              'Salvar nova senha'
-            )}
-          </button>
-        </form>
-      </div>
-    </div>
+        <button
+          type="submit"
+          disabled={loading}
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-semibold text-primary-foreground transition-colors hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {loading ? (
+            <>
+              <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" aria-hidden="true" />
+              Salvando...
+            </>
+          ) : (
+            'Salvar nova senha'
+          )}
+        </button>
+      </form>
+    </AuthShell>
   );
 }

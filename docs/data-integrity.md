@@ -1,24 +1,21 @@
 # Integridade de dados
 
-## Relações e histórico
+## Responsabilidades e períodos
 
-O schema usa chaves estrangeiras e constraints para manter relações entre identidades, colmeias, manejos, clientes e adoções. A migration [preserve_hive_management_history](../supabase/migrations/20260828125103_preserve_hive_management_history.sql) troca a exclusão em cascata de manejos por `ON DELETE RESTRICT`, preservando histórico ligado à colmeia.
+Instalação (`alocacoes`) e adoção (`adocoes`) usam históricos distintos. Intervalos `[inicio,fim)` permitem encerrar um período e iniciar o seguinte no mesmo instante; checks e exclusões GiST impedem intervalos inválidos/sobreposição para a mesma colmeia. RPCs concentram as transições e seus bloqueios. FKs RESTRICT preservam históricos referenciados.
 
-Em organizações cliente, `cliente_usuarios.profile_id` é único: um profile não pode pertencer simultaneamente a duas organizações. A exclusão de um cliente referenciado é restrita, enquanto a remoção da identidade elimina o membership correspondente.
+## Manejo e divisão
 
-## Adoções temporais
+O banco valida autoria, empresa, colmeia, inatividade e janela do evento: até24 horas passadas e tolerância de10 minutos futuros. O timestamp de gravação é do servidor. Avaliações são independentes de ativa/inativa/manutenção. Campos condicionais têm validação e constraints; informações antigas desconhecidas permanecem NULL, sem backfill inventado.
 
-A migration [add_commercial_adoptions](../supabase/migrations/20260831200000_add_commercial_adoptions.sql) modela vigência com `tstzrange(inicio, fim, '[)')`:
+`registrar_manejo` usa uma identidade estável. Repetição idêntica retorna a confirmação existente; conteúdo divergente com o mesmo ID é rejeitado. Divisão confirma uma filha por operação e preserva mãe, manejo de origem e tipo de caixa de nascimento. A mesma mãe pode gerar outras filhas em operações futuras.
 
-- o início pertence ao intervalo e o fim não;
-- `fim` deve ser posterior a `inicio`;
-- uma constraint de exclusão GiST impede sobreposição de adoções para a mesma colmeia;
-- `transferir_adocao` bloqueia a linha vigente com `FOR UPDATE`, encerra o intervalo anterior e insere o novo na mesma transação da chamada.
+## Cliente e indicadores
 
-## Tempo do manejo
+Um profile tem no máximo um vínculo de organização cliente. Histórico autorizado considera os períodos de adoção. Os seis indicadores são manuais e nullable: zero e ausência não são equivalentes. Referência/observação e revisão acompanham o conjunto; gravação concorrente com revisão antiga é rejeitada. Valores monetários preservam precisão textual no intercâmbio.
 
-A migration [add_management_event_time](../supabase/migrations/20260901000000_add_management_event_time.sql) introduz `ocorrido_em`, exige o campo em novas inserções autorizadas e limita as colunas graváveis. O normalizador do frontend converte itens offline legados de `created_at` para `ocorrido_em` antes da sincronização.
+## Limites explícitos
 
-## Limitações
+`profiles.empresa_id` é vínculo lógico sem FK na cadeia atual; não confundir isso com inexistência de validação nas RPCs. Dados legados podem não ter todos os campos de formulário. CSV operacional exporta os registros carregados, até20; CSV de indicadores exporta os valores salvos da organização. Estes limites são preservados no showcase.
 
-`ocorrido_em` permanece anulável no schema para compatibilidade com registros anteriores. O baseline também documenta a ausência de chave estrangeira para `profiles.empresa_id` no estado observado. As migrations foram reproduzidas localmente duas vezes; o comportamento completo ainda precisa da suíte de integração.
+Ver [testes integrados](testing.md) para os casos efetivamente executados, incluindo negativas e idempotência. Não se assume que toda combinação possível tenha sido testada.

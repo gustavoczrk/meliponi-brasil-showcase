@@ -1,7 +1,8 @@
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, ScanLine, ClipboardList, LogOut, Box, Users, BookOpen, Building2 } from 'lucide-react';
+import { LayoutDashboard, ScanLine, ClipboardList, LogOut, Box, Users, BookOpen, Building2, Handshake, MapPin } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import logoWhite from '../assets/logos/MELIPONI-LOGO-HORIZONTAL-WHITE-CENTRALIZADA@4x-8.png';
+import AppVersionControls from './AppVersionControls';
 
 const GUIA_ITEM = { title: 'Guia de Uso', path: '/guia', icon: BookOpen };
 
@@ -15,8 +16,11 @@ const ROLE_LABELS = {
 const menuConfig = {
   admin: [
     { title: 'Dashboard Geral', path: '/admin', icon: LayoutDashboard },
+    { title: 'Colmeias e equipe', path: '/admin/operacao', icon: Box },
     { title: 'Empresas parceiras', path: '/admin/gestao', icon: Users },
     { title: 'Organizações cliente', path: '/admin/clientes', icon: Building2 },
+    { title: 'Adoções', path: '/admin/adocoes', icon: Handshake },
+    { title: 'Propriedades e alocações', path: '/admin/propriedades', icon: MapPin },
     GUIA_ITEM,
   ],
   empresa: [
@@ -26,7 +30,9 @@ const menuConfig = {
     GUIA_ITEM,
   ],
   produtor: [
-    { title: 'Módulo de Campo', path: '/produtor/scanner', icon: ScanLine },
+    { title: 'Início', path: '/produtor', icon: LayoutDashboard },
+    { title: 'Registrar manejo', path: '/produtor/scanner', icon: ScanLine },
+    { title: 'Registros neste aparelho', path: '/produtor/registros', icon: ClipboardList },
     GUIA_ITEM,
   ],
   cliente: [
@@ -46,13 +52,13 @@ export default function Sidebar({ isOpen, onClose, onLogout }) {
       {/* Overlay para Mobile */}
       {isOpen && (
         <div 
-          className="fixed inset-0 z-20 bg-brand-deep/60 min-[1200px]:hidden"
+          className="fixed inset-0 z-[65] bg-brand-deep/60 min-[1200px]:hidden"
           onClick={onClose}
         />
       )}
 
       <aside className={`
-        fixed inset-y-0 left-0 z-30 flex w-64 shrink-0 flex-col bg-brand-deep text-white transition-transform duration-300 min-[1200px]:static min-[1200px]:w-60 min-[1200px]:translate-x-0
+        fixed inset-y-0 left-0 z-[70] flex w-64 shrink-0 flex-col bg-brand-deep text-white transition-transform duration-300 min-[1200px]:static min-[1200px]:z-30 min-[1200px]:w-60 min-[1200px]:translate-x-0
         ${isOpen ? 'translate-x-0' : '-translate-x-full'}
       `}>
         <div className="flex h-14 shrink-0 items-center justify-center overflow-hidden px-4">
@@ -87,7 +93,8 @@ export default function Sidebar({ isOpen, onClose, onLogout }) {
           })}
         </nav>
 
-        <div className="shrink-0 border-t border-white/15 p-4">
+        <div className="shrink-0 max-h-[45dvh] overflow-y-auto border-t border-white/15 p-4">
+          <AppVersionControls />
           <div className="mb-3 hidden min-w-0 border-b border-white/15 px-3 pb-4 min-[1200px]:block">
             <p className="truncate text-sm font-semibold text-white">
               {isLoading ? 'Carregando...' : nome}

@@ -1,0 +1,438 @@
+{
+  "reference": "MVP r9; source project read-only",
+  "selection": "Frontend code, referenced runtime assets, missing migrations, invitation function, pure/mock tests. No production bundles, environment or private evidence.",
+  "files": [
+    {
+      "file": "src/App.jsx",
+      "sha256": "95653b3ff0cccd4f6304ae6a4e0aab49459f564657a627296d314b79cfcd7368"
+    },
+    {
+      "file": "src/components/AppVersionControls.jsx",
+      "sha256": "a1273ed5b4b767931f3a86b88d3f759ab7d62e92863ff60872878bd3760ccd50"
+    },
+    {
+      "file": "src/components/AuthShell.jsx",
+      "sha256": "51c3e15c733fab8c6fd997f8fc44422e5d86483ccdaa4f83d89aad25987ad36f"
+    },
+    {
+      "file": "src/components/ClienteIndicadores.jsx",
+      "sha256": "be67bacfcb06816f7b761de5e0fbd2cf64841f449caeee88a8b64bcf8a7e5972"
+    },
+    {
+      "file": "src/components/ColmeiaOrigem.jsx",
+      "sha256": "0c7289c755c2d52ceb0d643f029a5dbd3dd7b3b3c7eb69347fbb40b5d67736ae"
+    },
+    {
+      "file": "src/components/ColmeiaStatusSelect.jsx",
+      "sha256": "63718ce2d75936288e691d77c0a7a6e4266c31d7e86e01acf7433685caaf6bda"
+    },
+    {
+      "file": "src/components/ConfirmModal.jsx",
+      "sha256": "e3dc0d5c6d91b4dd058010f2a1bda37dddd894519047f06596c580b3a5aa3b8f"
+    },
+    {
+      "file": "src/components/EmptyState.jsx",
+      "sha256": "33e734ad1a35bb94db1c899c15f81dd897c2f3889f1dd0ce261a4a428ac2dd54"
+    },
+    {
+      "file": "src/components/ErrorBoundary.jsx",
+      "sha256": "25af26877fd20d2024236b76d0ade06d7e66c1443e7c3c70b8951645fdffd9a5"
+    },
+    {
+      "file": "src/components/Header.jsx",
+      "sha256": "3208cc7149db6fd4a82cc393e957360679de3061a5b6f0847e917e1bb14005cd"
+    },
+    {
+      "file": "src/components/InstallPrompt.jsx",
+      "sha256": "dd9f17ba1bc455f7523df15ffcb46a08a47edf34e807de3f6922dad9d2fb8a90"
+    },
+    {
+      "file": "src/components/Layout.jsx",
+      "sha256": "8b48e8cb60c9327ad7162aaf1d4d14a5c3055aa64816628b1dbbf015074fd1c6"
+    },
+    {
+      "file": "src/components/ManejoFields.jsx",
+      "sha256": "0ddfae958183398bdec4a93425272000d858bc455591d80e1f28a8edbbbc05fc"
+    },
+    {
+      "file": "src/components/ManejoMapa.jsx",
+      "sha256": "dea19d7bb71ec96dfe4d75a17baae680ab8bae92317c2c763cdaf732fb3c832f"
+    },
+    {
+      "file": "src/components/ManejoSummary.jsx",
+      "sha256": "b0a2570fcc158a6c87e506ccff33a804d4a36b66466213b985c71d57e6036639"
+    },
+    {
+      "file": "src/components/ManejoTimeline.css",
+      "sha256": "910222d6944612ab271907f60c3948a24138685efdb487d30bd4db23290e9343"
+    },
+    {
+      "file": "src/components/ManejoTimeline.jsx",
+      "sha256": "2644030adcb53b7c56a23aeda82d97f54e5e3a2543687ff49621a8e3e9de2856"
+    },
+    {
+      "file": "src/components/MapaGlobal.jsx",
+      "sha256": "5cf0547989ed9285e59afb15beb186698dc86fac57a327bf8b955c9da30317ce"
+    },
+    {
+      "file": "src/components/ProducerSendStatus.jsx",
+      "sha256": "6e291c449520287d71760b45a7e6759fcb578815ffb06b1c7434a47d5b7fe8c3"
+    },
+    {
+      "file": "src/components/ProtectedRoute.jsx",
+      "sha256": "1b25dd0e65aa1ab7fbea16c4ae968f5c820782f3a6b61f1afc055a204b30b930"
+    },
+    {
+      "file": "src/components/PublicRastreioButton.jsx",
+      "sha256": "50fbef0cf2ae31e517cea30310c854784a2f14f2411073b8174ac80ea9f66c59"
+    },
+    {
+      "file": "src/components/QrCodeModal.jsx",
+      "sha256": "0e0e3ab520856bb9f5b60ff9efbac86ac59760e85c1a59c25a055b228f4974f7"
+    },
+    {
+      "file": "src/components/RecordIdentifiers.jsx",
+      "sha256": "085a93629773bad29f2f653c0e323f6db7bc9a612c404cbf417b96b490460511"
+    },
+    {
+      "file": "src/components/Sidebar.jsx",
+      "sha256": "f175aa59e4d9c7ab89a0a2feb06e54c46948e912dcf65adf7fabe97297207105"
+    },
+    {
+      "file": "src/components/ToastProvider.jsx",
+      "sha256": "cc7636677e5dc5fd13244dc6bd47f8e6a781d575bd08d1a090ad33a6d98deaa3"
+    },
+    {
+      "file": "src/components/UpdateNotice.jsx",
+      "sha256": "f5090eee011156c009928fef271467207993c0829120e2a0b2d9e78fe7658f14"
+    },
+    {
+      "file": "src/components/ui/Badge.jsx",
+      "sha256": "acf334ed51635742f879bf69e7de87726787858630cfd150738711b68ff5526c"
+    },
+    {
+      "file": "src/components/ui/Button.jsx",
+      "sha256": "a5e5199148a56d82578b49a16f118e6154ec65c3750e1a664ad31bdc365f6d35"
+    },
+    {
+      "file": "src/components/ui/Card.jsx",
+      "sha256": "27adc0fe1162f01fab8fa3cec1d704e2e7c987ff72a35b61b21bd202f0647e71"
+    },
+    {
+      "file": "src/components/ui/Field.jsx",
+      "sha256": "87ada2cc0a13eee1f97df279c4442f4bf78e9d602464a726901fa61b6a5eddda"
+    },
+    {
+      "file": "src/components/ui/PageHeader.jsx",
+      "sha256": "ab48f4af2cce37a8e46e1c4ad0caf08e81821f3764822041285eee5c809642cb"
+    },
+    {
+      "file": "src/context/AuthContext.jsx",
+      "sha256": "aa57128a2d67a4ea019af47416f13b1787b40e1262e4dcc78d8e393e70249339"
+    },
+    {
+      "file": "src/context/auth-context.js",
+      "sha256": "bfa0744dc8483648466e37f480fd9fc28e2b5def46f71e70542717c3a24f49d0"
+    },
+    {
+      "file": "src/hooks/useAuth.js",
+      "sha256": "4e01e3ef5dba57ef002d0af10be6af478b21d363a1cf941d1f6d90d6132c374c"
+    },
+    {
+      "file": "src/hooks/useEditorExit.js",
+      "sha256": "f4e0313f941596af92f927a45b2f83c52da6134ca43d38be0a3f07fbeecef05c"
+    },
+    {
+      "file": "src/hooks/useOfflineManejos.js",
+      "sha256": "ca67e94cc2d352c52d192d5cd552b694ecc4a4fafa7ad11a2eaa6ec8780360fc"
+    },
+    {
+      "file": "src/index.css",
+      "sha256": "03df8cbf6c9e6f94450a5cd35c0124707317eeb78d9b44cf186ef21ea2e9f278"
+    },
+    {
+      "file": "src/lib/adminOperacao.js",
+      "sha256": "e676f2b5c42e05b7fd687529c8c8aa90980dcf955830562b1e6579a7fb6a6a8b"
+    },
+    {
+      "file": "src/lib/clienteIndicadores.js",
+      "sha256": "a46db6ed0bb84c7ecf6fca8c197cc3f46fc56b6801be773d0b6a80e5befe1499"
+    },
+    {
+      "file": "src/lib/dashboardData.js",
+      "sha256": "67eb01a7aae8316993b86394ef0f11f3c36561aebc385a68702c59240f7281e8"
+    },
+    {
+      "file": "src/lib/editorExit.js",
+      "sha256": "9da3d6ce901476a1f38c2f5ab70d43f8b2896e761553fecb46272a2691d6465c"
+    },
+    {
+      "file": "src/lib/manejos.js",
+      "sha256": "d90dba4806aec9b7e075f2dea7a08c140e69a535461cd9f6aafbc5b2458538a8"
+    },
+    {
+      "file": "src/lib/supabase.js",
+      "sha256": "f8d34aec1bebb38862b285d36df1f8a09cbde7aa6f28536e3b326fe3d7e70f2b"
+    },
+    {
+      "file": "src/main.jsx",
+      "sha256": "aa181b23e77ca18ab6516574c6c2696f29da049a667e8961f2c4925375b61798"
+    },
+    {
+      "file": "src/pages/AuthInvite.jsx",
+      "sha256": "d041ffeb976371b8332171a84cd3d7fa3146e275995d514c79bd986298d1af35"
+    },
+    {
+      "file": "src/pages/ForgotPassword.jsx",
+      "sha256": "d324849ed36aa2d210aa2bb23088bf18da688208bb9f8459d6494bb33726217f"
+    },
+    {
+      "file": "src/pages/GuiaDeUso.jsx",
+      "sha256": "94183ebc00e09ba3cd04830c21528b74fa9d7b9c08415950512cf944c8c6d9f7"
+    },
+    {
+      "file": "src/pages/Login.jsx",
+      "sha256": "51e6435cfbee96d0525678ecdd8936e28da09d2f05b4eaa5bd9151488155918e"
+    },
+    {
+      "file": "src/pages/RastreioPublico.jsx",
+      "sha256": "9d1e58059d6d22c1170266f680ba3aeca4a085e4cf70e27af7563dfcb009c383"
+    },
+    {
+      "file": "src/pages/ResetPassword.jsx",
+      "sha256": "062caf5a50267b909b484d3e0c447f0e472033589e18776c2e0b877b50645d88"
+    },
+    {
+      "file": "src/pages/admin/AdminAdocoes.jsx",
+      "sha256": "4a8848c4e04f7b0d40dc7ed498f03e12165b8e23ff78258a4a2527e433e8400f"
+    },
+    {
+      "file": "src/pages/admin/AdminClienteIndicadores.jsx",
+      "sha256": "10d918906da039bfe1314dcb2afb07a7fe3d6b08a4e5e809760ba7abbb9a5ffa"
+    },
+    {
+      "file": "src/pages/admin/AdminClienteUsuarios.jsx",
+      "sha256": "364cb03c84559493cd2ca92e341bc4673652e6f9e091359cd14b5fedc3647d88"
+    },
+    {
+      "file": "src/pages/admin/AdminClientes.jsx",
+      "sha256": "398a0380cba25965136a2b926f6672d2532260aa6355dc998929766813539f79"
+    },
+    {
+      "file": "src/pages/admin/AdminColmeiaDetalhes.jsx",
+      "sha256": "818908596527548df92ed999bcb220b992d4b3ee61395fd783de3eb74802167e"
+    },
+    {
+      "file": "src/pages/admin/AdminColmeias.jsx",
+      "sha256": "2e11fa7dfcb355942b31165e5ca4e86bf05d4f138869ef69c12f5e9d8d9208cb"
+    },
+    {
+      "file": "src/pages/admin/AdminDashboard.jsx",
+      "sha256": "cc07fceb7d72c89b45165fdba45d0c39e2f2f7a241827bbfaa98dfc9930decab"
+    },
+    {
+      "file": "src/pages/admin/AdminOperacao.css",
+      "sha256": "e7a99e28f5fc3bd7a26465d0d19f550cd69c5e4f2a61dfa060bfcfbdd4ff2f8a"
+    },
+    {
+      "file": "src/pages/admin/AdminOperacao.jsx",
+      "sha256": "ae8e57607e97311ce192643721b726e2d4efff678714435caa0bbd0503dbfe6c"
+    },
+    {
+      "file": "src/pages/admin/AdminPropriedades.jsx",
+      "sha256": "bec71398799ce78b9cf7dfdb38df47d7772f23c5b4b5e60f493f75e8e368be6d"
+    },
+    {
+      "file": "src/pages/admin/GestaoEmpresas.jsx",
+      "sha256": "7e356244d213dbe218debcbebe0ab36d9b5ff4043751ec383edb3a65fcfc96c5"
+    },
+    {
+      "file": "src/pages/cliente/ClienteAdocaoHistorico.jsx",
+      "sha256": "35df02e1748a02bf03b510807678d4aa6c9e7bc0bed1c7a58669bc3bbd64e3f1"
+    },
+    {
+      "file": "src/pages/cliente/ClienteHome.jsx",
+      "sha256": "db2ca791de0b78731f4b64aea1379d9d8f1d96a74194ae0f44b0f9746b393080"
+    },
+    {
+      "file": "src/pages/empresa/ColmeiaDetalhes.jsx",
+      "sha256": "38311809ee4e4040a8501a44015f6a9fc37286e27878d81e738441f42fb954ba"
+    },
+    {
+      "file": "src/pages/empresa/Colmeias.jsx",
+      "sha256": "229edaceb49347377cc7bff45e6235dc76c7f1f337e60f724ed7754f5b4d7bcb"
+    },
+    {
+      "file": "src/pages/empresa/EquipeCampo.jsx",
+      "sha256": "4ad3adb3761e2559e39cfadef904e837557ba851e16e465981874ee951654197"
+    },
+    {
+      "file": "src/pages/empresa/PainelEmpresa.jsx",
+      "sha256": "b17aa64bf659ad03b357abbc907cc4f224df8b291e711ecd3bc4673d5d72b63b"
+    },
+    {
+      "file": "src/pages/produtor/ProdutorDashboard.jsx",
+      "sha256": "b51531881256d7d3f568207b6787c76cef50b04292b5cf057ce7e91d1e250daf"
+    },
+    {
+      "file": "src/pages/produtor/ProdutorRegistros.jsx",
+      "sha256": "f7d3119702a6ab525d1313516b7cf4812a0e50cea9ffe52597bd5ba8956954aa"
+    },
+    {
+      "file": "src/pages/produtor/ProdutorScanner.css",
+      "sha256": "d68d9420ad7df9af4750fa06ef435e67dfb2284cea88aefe7f4d627880e74eb6"
+    },
+    {
+      "file": "src/pages/produtor/ProdutorScanner.jsx",
+      "sha256": "7fa24e7a6ef800bfec390e49ef1bdbaf310cf9a5be7c59dcd1a0627372178846"
+    },
+    {
+      "file": "src/pages/produtor/ProdutorSession.jsx",
+      "sha256": "d5c8119fd319981b7c47f37077fc716a60eec5c11ec055d22aa7005a7e943e9d"
+    },
+    {
+      "file": "src/pwa/protection.js",
+      "sha256": "7e023d281d7cce62525e73437bb9b5e4effff3e755da153fb0c1603417475220"
+    },
+    {
+      "file": "src/pwa/release.js",
+      "sha256": "59688e6691b9cd27e06d9db2c75bce5a78b918cda9980389f6f9f7314e022d45"
+    },
+    {
+      "file": "src/pwa/sw.js",
+      "sha256": "df6a14a1d373c553bbe4a1325ad0e7efa369b2dd6889171cd43ecaa3bd2078f6"
+    },
+    {
+      "file": "src/pwa/updatePolicy.js",
+      "sha256": "8b90b6b43767cc054a67ff3ff28a584f2f2dd90f13cd685d8e70ccf15f05cf42"
+    },
+    {
+      "file": "src/pwa/updates.js",
+      "sha256": "6b259d87c24aed17226a5957cd003795acd2309fd541f27561d440b23459ad09"
+    },
+    {
+      "file": "src/pwa/useUpdateBlocker.js",
+      "sha256": "55b9f7f3d17d12d5ec8cbdb9c979321a014125f87a62fe24be67ba0116c32f5a"
+    },
+    {
+      "file": "src/utils/adminAdoptions.js",
+      "sha256": "1b654e44f697957b09dfafbf9e7afede9c32cda4073c1e2601ce416452bd2de5"
+    },
+    {
+      "file": "src/utils/adminAllocations.js",
+      "sha256": "af213206feee0f6a81901e2c918f334043dc544e1288d6e83dd7ab6fc7382d7d"
+    },
+    {
+      "file": "src/utils/adminContextPreference.js",
+      "sha256": "7f5c4c1edfcded37badcbdfa4f9f287ed4948d7fb26ec8f0c614016d0f5d85be"
+    },
+    {
+      "file": "src/utils/adminHiveStatus.js",
+      "sha256": "18f74d459b4efdc30249b26ad3d0de43a8679235cb0f875cd63e384e8aed7a40"
+    },
+    {
+      "file": "src/utils/clienteIndicadores.js",
+      "sha256": "55cba68021182e2b07818ca6ff2f389c8952bd64a2481f2092b9a9d6bdf19e51"
+    },
+    {
+      "file": "src/utils/colmeiaId.js",
+      "sha256": "4a19895a5efd18a8931c30208f94ef36817f8a973fb759f51cc6637e810d98d5"
+    },
+    {
+      "file": "src/utils/colmeiaSearch.js",
+      "sha256": "50446d0814657328db7af14ba4bd5f15c3decb583dc79b3c60c8488d44464a49"
+    },
+    {
+      "file": "src/utils/manejoCsv.js",
+      "sha256": "00a62c34bb3a7efd0eed82b288b0df27c49a33e6e2dc954a72326b20eec2bcea"
+    },
+    {
+      "file": "src/utils/manejoFields.js",
+      "sha256": "7245fcd5ac4ca17ff8e6260341fd1b649b16ded7265eea97ff628f9937158e15"
+    },
+    {
+      "file": "src/utils/manejoPayload.js",
+      "sha256": "d5f5d54a5f35d469dfa0b7d04385e3ad32e0f48beaa23fc7436c88eda32b8122"
+    },
+    {
+      "file": "src/utils/offlineManejos.js",
+      "sha256": "7309654c3722534c0186d4dfef0bdd05b78d62f9ed3992fca959a0d7f66262bb"
+    },
+    {
+      "file": "src/utils/recordPresentation.js",
+      "sha256": "544ebece85eb131b08103c36f9d505800f31281870c2564958eabdbd65eb6a50"
+    },
+    {
+      "file": "src/utils/toastHandler.js",
+      "sha256": "68d8f71c541fd4c86f6aa4a52f745cfd4a4469ef4a6426b35421c9e801a4fa67"
+    },
+    {
+      "file": "src/assets/logos/MELIPONI-LOGO-HORIZONTAL-DEEP-GREEN-CENTRALIZADA@4x-8.png",
+      "sha256": "b83dd90941e5be6384ebe872c75dc56624751d35cc238dab6ada30ea96c7d1d4"
+    },
+    {
+      "file": "src/assets/logos/MELIPONI-LOGO-HORIZONTAL-WHITE-CENTRALIZADA@4x-8.png",
+      "sha256": "b0f659d5184eab0fc7a8f699c0510e0a1dacb3a7402090d0238aa5ed7c180224"
+    },
+    {
+      "file": "src/assets/symbols/MELIPONI-SIMBOLO-ISOLADO-WHITE@4x-8.png",
+      "sha256": "421d04ee802c01104456e092eb9db5cab0bd141a36eaa1b0ccd340b7080ac86b"
+    },
+    {
+      "file": "src/assets/backgrounds/background-dark-01.webp",
+      "sha256": "b2b5850ff41a4a1899880ab2f53f79202bf92c98bebdc89f972f7a83673fc774"
+    },
+    {
+      "file": "public/_headers",
+      "sha256": "f464a57ce5719fce23cfdef803e4cdb6ed7f9d83ff86578928492edfd2521956"
+    },
+    {
+      "file": "public/icons.svg",
+      "sha256": "7ca2d67c9c3aebf50cdc8709ee8aacf8cdb8cc7ea6325ea94939caef5da1c53d"
+    },
+    {
+      "file": "supabase/migrations/20260911120000_add_admin_adoption_operations.sql",
+      "sha256": "34ee9bbc304e69d7be8c76bdb5aba23acbe2de7a1cd1a4ab78781738940ef060"
+    },
+    {
+      "file": "supabase/migrations/20260915120000_add_client_adoption_history.sql",
+      "sha256": "9f6f1fafa54ea105d15a5fa13b5de0c921f6dda1bc336cfeaf215411ed473086"
+    },
+    {
+      "file": "supabase/migrations/20260917120000_add_physical_properties_allocations.sql",
+      "sha256": "79f082bce30ff6d7999732ef91b5fdaaf6496426cdf682f6933288b1c5db2342"
+    },
+    {
+      "file": "supabase/migrations/20260923120000_add_allocation_temporal_operations.sql",
+      "sha256": "47c0cdc2378408bd81ccc1c34ed6f80d5316c4a73eea7a1da045bc371cc35ec7"
+    },
+    {
+      "file": "supabase/migrations/20261014150000_block_inactive_hive_management.sql",
+      "sha256": "5b66544133ccd527223a50203bd812030ad5b54d22962bd845b6bf7310db289e"
+    },
+    {
+      "file": "supabase/migrations/20261104120000_admin_operational_context.sql",
+      "sha256": "652f5f0cbe97f2f7e619ff5d2a204330fac2d025484450739b53d9500f8665a8"
+    },
+    {
+      "file": "supabase/migrations/20261106120000_structured_management.sql",
+      "sha256": "9c56032cdd35254719c1db6d2e8b9372fe32050969a72ee52060e8c1ea6c2f9e"
+    },
+    {
+      "file": "supabase/migrations/20261106130000_hive_division.sql",
+      "sha256": "387f861e997ceba73d63561cd4698d99f5bb875946d6df701cd53548dcd81c17"
+    },
+    {
+      "file": "supabase/migrations/20261116120000_client_manual_indicators.sql",
+      "sha256": "16121354e7612f8bd71fb63ba8e1e2b497c461d897018703a932cf2108704e81"
+    },
+    {
+      "file": "supabase/functions/invite-client-user/index.ts",
+      "sha256": "949352204f10a87e786b022f27cb3bf5e5ecd5e03a47ae117b5c2ba72d1b58c4"
+    },
+    {
+      "file": "supabase/functions/invite-client-user/handler.js",
+      "sha256": "f382b6462e049ada4dc64ff9d2bd44829f9aaa329c25e82118532955578df146"
+    }
+  ]
+}

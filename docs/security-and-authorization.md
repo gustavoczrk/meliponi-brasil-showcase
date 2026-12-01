@@ -1,25 +1,32 @@
 # Segurança e autorização
 
-## Autenticação não é autorização
+Supabase Auth identifica a sessão. PostgreSQL decide autorização usando `auth.uid()`, papel e vínculos. Rotas e filtros React são UX, não a barreira de acesso aos dados. Esta documentação descreve mecanismos e testes delimitados; não é uma declaração de auditoria completa.
 
-Supabase Auth autentica a conta e fornece `auth.uid()`. O papel e os vínculos usados para autorizar ações ficam no PostgreSQL. `ProtectedRoute.jsx` melhora navegação e apresentação, mas não é a barreira de acesso aos dados.
+## Controles presentes
 
-No banco, a decisão combina:
+- Grants por tabela/coluna/função e RLS por identidade e organização.
+- Criação e campos privilegiados de profiles protegidos; preparação de cliente e vínculo de equipe por operações controladas.
+- Contexto administrativo explícito e owner revalidado pelas funções de operação.
+- Cliente somente leitura, condicionado ao vínculo e organização ativa.
+- Operações temporais com bloqueios e confirmação do estado anterior, evitando decisões sobre snapshots desatualizados.
+- Manejo validado no banco: autor, equipe, colmeia, janela temporal, formulário e estado operacional.
+- Divisão/manejo com ID estável, comparação de payload no retry e confirmação correspondente da filha.
+- Indicadores por organização com revisão concorrente; CSV trata valores como dados e protege fórmulas em células textuais.
 
-- grants de tabela, coluna e função;
-- políticas RLS ligadas a `auth.uid()`, papel e organização;
-- funções/RPCs com permissões explícitas;
-- triggers e constraints para impedir estados inválidos.
+As20 migrations em `supabase/migrations/` contêm o modelo e os contratos. Funções definer têm limites explícitos, search_path e grants; funções invoker continuam sujeitas às políticas pertinentes. Um mecanismo não substitui os demais.
 
-## Controles evidenciados nas migrations
+## Convites
 
-- [Criação de profiles](../supabase/migrations/20260828115910_harden_profile_creation.sql): remove `INSERT` de `anon` e `authenticated` e elimina políticas que permitiam criação manual. O trigger de Auth cria o profile padrão; promoções passam por fluxos controlados.
-- [Criação de colmeias](../supabase/migrations/20260828122650_harden_hive_creation.sql): exige que a conta empresa seja dona da colmeia criada.
-- [Redução de grants](../supabase/migrations/20260831113715_reduce_legacy_grants.sql): revoga privilégios amplos legados e defaults automáticos para `anon` e `authenticated`.
-- [Isolamento organizacional](../supabase/migrations/20260831130000_add_client_organizations.sql): RLS e grants por coluna protegem organizações e memberships. As políticas de colmeias e manejos do [baseline](../supabase/migrations/20260827000000_v2_baseline_remote_observed.sql) filtram empresa e produtor.
-- [Escopo de `row_security`](../supabase/migrations/20260901120000_scope_auth_user_role_row_security.sql): configura `row_security = off` apenas no contexto de `auth_user_role()`. RPCs invoker posteriores restauram `row_security = on` antes de comandos protegidos.
-- [Preparação de usuário cliente](../supabase/migrations/20260902120000_prepare_client_user.sql): função invoker exclusiva para admin, valida estados possíveis e mantém profile e membership coerentes.
+`supabase/functions/invite-client-user/` inclui o handler e a entrada Deno. O handler valida origem, identidade admin, organização e transições; a credencial privilegiada é recebida apenas pelo runtime da função. Testes públicos do handler usam clientes mock. O teste integrado atual não envia convites nem homologa SMTP, links recebidos por usuários ou um provedor externo.
 
-## Limitações
+## Reprodução segura
 
-A configuração Auth permissiva em `supabase/config.toml` é apenas local. As migrations foram reproduzidas localmente, mas esta etapa não executou a suíte de autorização nem revisão adversarial. A RPC anônima de rastreio e os metadados que ela expõe devem continuar recebendo revisão conforme o produto evolui. Afirmações sobre autorização aqui descrevem mecanismos presentes no código, não uma garantia abrangente.
+`scripts/local-backend.mjs` exige API/DB loopback, portas próprias e label do container. O seed recusa atores fora do dataset esperado e não executa reset geral. Nunca apontar scripts de fixture para ambiente hospedado. O bootstrap é exclusivamente de teste local.
+
+A demo simula sessão e API em origin próprio; isso não constitui teste de RLS. A execução integrada tem Auth/PostgREST/RPC reais locais. Configuração Auth permissiva do arquivo local não é recomendação para produção.
+
+## Sanitização do repositório
+
+O recorte não contém configurações operacionais, IDs de usuários reais, bundles produtivos, documentos/evidências privados, credenciais ou arquivos `.env`. `.env.example` contém apenas placeholders locais. `.runtime/` é ignorado e pode conter credenciais efêmeras do backend sintético e perfis do navegador de testes; nunca deve ser versionado.
+
+A revisão verifica arquivos novos/modificados, ignorados, index, URLs, UUIDs literais, metadados PNG e saída compilada. Nenhuma lista com identificadores privados é publicada para realizar esse controle. Resultados finais estão em `docs/review/`.

@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "at": "2026-11-27T14:29:19.386Z",
+  "checks": [
+    {
+      "name": "Simulated mother adoption has3 managements and restricted DTO",
+      "status": "PASS"
+    },
+    {
+      "name": "Simulated daughter adoption has no mother managements",
+      "status": "PASS"
+    },
+    {
+      "name": "Simulated public trace exposes only public projection",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual daughter history page renders empty, without invented records",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual public trace page renders synthetic mother",
+      "status": "PASS"
+    }
+  ],
+  "limits": "Synthetic demo responses/page rendering only. Not Auth/RLS evidence; backend tests are separate."
+}

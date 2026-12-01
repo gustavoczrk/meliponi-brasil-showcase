@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, Building2, Loader2, Plus, Users, X } from 'lucide-react';
+import { AlertCircle, Building2, Plus, Users, X } from 'lucide-react';
 import EmptyState from '../../components/EmptyState';
+import Button from '../../components/ui/Button';
+import Badge from '../../components/ui/Badge';
+import Card from '../../components/ui/Card';
+import Field from '../../components/ui/Field';
+import PageHeader from '../../components/ui/PageHeader';
 import { supabase } from '../../lib/supabase';
 import { notifySuccess } from '../../utils/toastHandler';
-
-const INPUT_CLASS =
-  'block w-full rounded-md border border-slate-300 bg-white p-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 disabled:bg-slate-50 disabled:opacity-50';
 
 function sortByName(clientes) {
   return clientes.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }));
@@ -44,6 +46,21 @@ export default function AdminClientes() {
   useEffect(() => {
     loadClientes();
   }, [loadClientes]);
+
+  const formDialogRef = useRef(null);
+  const nameInputRef = useRef(null);
+
+  useEffect(() => {
+    if (!isFormOpen) return undefined;
+    const dialog = formDialogRef.current;
+    const trigger = document.activeElement;
+    dialog.showModal();
+    nameInputRef.current?.focus();
+    return () => {
+      dialog.close();
+      if (trigger instanceof HTMLElement) trigger.focus();
+    };
+  }, [isFormOpen]);
 
   function openForm() {
     setNome('');
@@ -93,171 +110,163 @@ export default function AdminClientes() {
   }
 
   return (
-    <div className="mx-auto min-w-0 max-w-7xl px-4 py-8">
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-900">Organizações cliente</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Cadastre e consulte as organizações que adotam colmeias.
+    <div className="client-page operation-page operation-page--catalog mx-auto min-w-0">
+      <PageHeader
+        eyebrow="Meliponi Brasil / Relações comerciais"
+        title="Organizações cliente"
+        description="Cadastre e consulte as organizações que adotam colmeias."
+      >
+        <p className="client-header-count" role="status">
+          {isLoading
+            ? 'Carregando organizações…'
+            : loadError
+              ? 'Catálogo indisponível'
+              : `${clientes.length} ${clientes.length === 1 ? 'organização cadastrada' : 'organizações cadastradas'}`}
+        </p>
+        <Button type="button" variant="secondary" onClick={openForm} className="client-header-action w-full sm:w-auto">
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Nova organização
+        </Button>
+      </PageHeader>
+
+      <section className="client-catalog-section" aria-labelledby="client-catalog-title">
+        <div className="mb-5">
+          <h2 id="client-catalog-title" className="text-lg font-semibold tracking-tight text-text">Organizações cadastradas</h2>
+          <p className="mt-1 text-xs leading-relaxed text-text-muted">
+            Consulte a situação e gerencie os usuários de cada organização.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={openForm}
-          className="inline-flex items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 cursor-pointer"
-        >
-          <Plus className="h-4 w-4" />
-          Nova organização
-        </button>
-      </div>
 
-      {isLoading ? (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3" role="status">
-          {Array.from({ length: 6 }).map((_, index) => (
-            <div
-              key={index}
-              className="h-32 animate-pulse rounded-xl border border-slate-200 bg-white shadow-sm"
-            />
-          ))}
-        </div>
-      ) : loadError ? (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-5 text-red-800" role="alert">
-          <div className="flex items-start gap-3">
-            <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0" />
-            <div>
-              <p className="font-semibold">Não foi possível carregar as organizações</p>
-              <p className="mt-1 text-sm">Tente novamente em instantes.</p>
-              <button
-                type="button"
-                onClick={loadClientes}
-                className="mt-3 text-sm font-semibold underline underline-offset-2"
-              >
-                Tentar novamente
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : clientes.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white shadow-sm">
-          <EmptyState
-            icon={Building2}
-            title="Nenhuma organização cliente"
-            subtitle='Clique em "Nova organização" para fazer o primeiro cadastro.'
-          />
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-          {clientes.map((cliente) => (
-            <article
-              key={cliente.id}
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-            >
-              <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-emerald-50">
-                  <Building2 className="h-5 w-5 text-emerald-600" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h2 className="break-words font-semibold text-slate-900">{cliente.nome}</h2>
-                  <span
-                    className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
-                      cliente.ativo
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-slate-200 text-slate-700'
-                    }`}
-                  >
-                    {cliente.ativo ? 'Ativa' : 'Inativa'}
-                  </span>
-                </div>
+        {isLoading ? (
+          <Card className="client-catalog divide-y divide-border/20" role="status" aria-label="Carregando organizações cliente">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div key={index} className="flex h-20 items-center gap-4 px-5 motion-safe:animate-pulse" aria-hidden="true">
+                <div className="h-9 w-9 shrink-0 rounded-lg bg-surface-soft" />
+                <div className="h-3 w-1/2 rounded bg-surface-soft" />
               </div>
-              <Link
-                to={`/admin/clientes/${cliente.id}/usuarios`}
-                className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 transition-colors hover:text-emerald-800"
-              >
-                <Users className="h-4 w-4" />
-                Gerenciar usuários
-              </Link>
-            </article>
-          ))}
-        </div>
-      )}
+            ))}
+          </Card>
+        ) : loadError ? (
+          <Card className="client-catalog p-5 text-danger-foreground" role="alert">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+              <div>
+                <p className="font-semibold">Não foi possível carregar as organizações</p>
+                <p className="mt-1 text-sm">Tente novamente em instantes.</p>
+                <Button type="button" variant="ghost" onClick={loadClientes} className="mt-2 min-h-11 px-0 py-1 underline underline-offset-2">
+                  Tentar novamente
+                </Button>
+              </div>
+            </div>
+          </Card>
+        ) : clientes.length === 0 ? (
+          <Card className="client-catalog">
+            <EmptyState
+              icon={Building2}
+              title="Nenhuma organização cliente"
+              subtitle='Clique em "Nova organização" para fazer o primeiro cadastro.'
+            />
+          </Card>
+        ) : (
+          <Card className="client-catalog">
+            <div className="client-columns text-xs font-medium uppercase tracking-wide text-text-muted" aria-hidden="true">
+              <span>Organização</span>
+              <span>Situação</span>
+              <span className="text-right">Gestão</span>
+            </div>
+            {clientes.map((cliente) => (
+              <article key={cliente.id} className="client-row" aria-labelledby={`client-name-${cliente.id}`}>
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-soft">
+                    <Building2 className="h-4 w-4 text-primary" aria-hidden="true" />
+                  </div>
+                  <h3 id={`client-name-${cliente.id}`} className="min-w-0 break-words text-sm font-semibold text-text">{cliente.nome}</h3>
+                </div>
+                <div>
+                  <span className="sr-only">Situação: </span>
+                  <Badge variant={cliente.ativo ? 'success' : 'neutral'}>{cliente.ativo ? 'Ativa' : 'Inativa'}</Badge>
+                </div>
+                <div className="client-user-link flex flex-col items-start gap-1 md:items-end">
+                <Link to={`/admin/clientes/${cliente.id}/indicadores`}
+                  aria-label={`Indicadores de ${cliente.nome}`}
+                  className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                  Indicadores e relatório
+                </Link>
+                <Link
+                  to={`/admin/clientes/${cliente.id}/usuarios`}
+                  aria-label={`Gerenciar usuários de ${cliente.nome}`}
+                  className="client-user-link inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-primary underline-offset-4 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                >
+                  <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Gerenciar usuários
+                </Link>
+                </div>
+              </article>
+            ))}
+          </Card>
+        )}
+      </section>
 
       {isFormOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <button
-            type="button"
-            className="absolute inset-0 bg-slate-900/40 cursor-pointer"
-            onClick={closeForm}
-            aria-label="Fechar formulário"
-          />
-          <div className="relative w-full max-w-md rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-start justify-between border-b border-slate-200 px-6 py-4">
+        <dialog
+          ref={formDialogRef}
+          className="client-form-dialog"
+          aria-labelledby="client-form-title"
+          aria-describedby="client-form-description"
+          aria-busy={isSubmitting || undefined}
+          onCancel={(event) => {
+            event.preventDefault();
+            closeForm();
+          }}
+          onClick={(event) => {
+            if (event.target !== event.currentTarget) return;
+            const bounds = event.currentTarget.getBoundingClientRect();
+            if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) closeForm();
+          }}
+        >
+          <Card className="client-form-panel relative w-full overflow-hidden">
+            <div className="flex items-start justify-between gap-2 bg-surface-inset px-5 py-4 sm:px-6">
               <div>
-                <h2 className="text-lg font-semibold text-slate-900">Nova organização cliente</h2>
-                <p className="mt-1 text-sm text-slate-500">Informe o nome da organização.</p>
+                <h2 id="client-form-title" className="text-lg font-semibold text-text">Nova organização cliente</h2>
+                <p id="client-form-description" className="mt-1 text-sm text-text-muted">Informe o nome da organização.</p>
               </div>
               <button
                 type="button"
                 onClick={closeForm}
                 disabled={isSubmitting}
-                className="rounded-md p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50 cursor-pointer"
-                aria-label="Fechar"
+                className="min-h-11 min-w-11 shrink-0 cursor-pointer p-2 text-text-muted transition-colors hover:bg-surface-soft hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50"
+                aria-label="Fechar formulário"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
-
-            <form onSubmit={handleSubmit} className="px-6 py-5">
-              <label htmlFor="cliente-nome" className="mb-1.5 block text-sm font-medium text-slate-700">
-                Nome da organização
-              </label>
-              <input
+            <form onSubmit={handleSubmit} className="px-5 py-5 sm:px-6">
+              <Field
                 id="cliente-nome"
                 type="text"
-                className={INPUT_CLASS}
                 value={nome}
                 onChange={(event) => {
                   setNome(event.target.value);
                   setSubmitError('');
                 }}
+                ref={nameInputRef}
                 required
                 disabled={isSubmitting}
                 placeholder="Ex: Instituto Abelhas do Brasil"
-                aria-describedby={submitError ? 'cliente-form-error' : undefined}
+                label="Nome da organização"
+                error={submitError}
               />
-
-              {submitError && (
-                <p id="cliente-form-error" className="mt-2 text-sm text-red-700" role="alert">
-                  {submitError}
-                </p>
-              )}
-
-              <div className="mt-6 flex gap-3 border-t border-slate-200 pt-5">
-                <button
-                  type="button"
-                  onClick={closeForm}
-                  disabled={isSubmitting}
-                  className="flex-1 rounded-md border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
-                >
+              <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
+                <Button type="button" variant="secondary" onClick={closeForm} disabled={isSubmitting} className="flex-1">
                   Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting || !nome.trim()}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Cadastrando...
-                    </>
-                  ) : (
-                    'Cadastrar'
-                  )}
-                </button>
+                </Button>
+                <Button type="submit" disabled={isSubmitting || !nome.trim()} loading={isSubmitting} className="flex-1">
+                  {isSubmitting ? 'Cadastrando...' : 'Cadastrar'}
+                </Button>
               </div>
             </form>
-          </div>
-        </div>
+          </Card>
+        </dialog>
       )}
     </div>
   );

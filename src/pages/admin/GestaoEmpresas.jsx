@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Box,
   Building,
-  Loader2,
   Pencil,
   Plus,
   Trash2,
@@ -14,9 +13,10 @@ import { useAuth } from '../../hooks/useAuth';
 import { notifyLoading, notifySuccess, notifyError, dismissToast } from '../../utils/toastHandler';
 import ConfirmModal from '../../components/ConfirmModal';
 import EmptyState from '../../components/EmptyState';
-
-const INPUT_CLASS =
-  'block w-full rounded-md border border-slate-300 bg-white p-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 disabled:bg-slate-50 disabled:opacity-50';
+import Button from '../../components/ui/Button';
+import Card from '../../components/ui/Card';
+import Field from '../../components/ui/Field';
+import PageHeader from '../../components/ui/PageHeader';
 
 export default function GestaoEmpresas() {
   const [empresas, setEmpresas] = useState([]);
@@ -124,7 +124,9 @@ export default function GestaoEmpresas() {
       setItemToDelete(null);
     } catch (err) {
       dismissToast(loadingToastId);
-      notifyError(`Erro ao excluir: ${err.message}`);
+      notifyError(err?.code === '23503'
+        ? 'Não é possível excluir esta empresa porque há colmeias ou outros registros vinculados. O cadastro e seus históricos foram preservados.'
+        : 'Não foi possível excluir a empresa. Verifique sua conexão e permissão de acesso antes de tentar novamente.');
     } finally {
       setIsDeleting(false);
     }
@@ -193,245 +195,208 @@ export default function GestaoEmpresas() {
     }
   }
 
+  const formPanelRef = useRef(null);
+  const deleteScopeRef = useRef(null);
+  const deleteTriggerRef = useRef(null);
+  const createActionRef = useRef(null);
+
+  useEffect(() => {
+    const panel = showFormPanel
+      ? formPanelRef.current
+      : isDeleteModalOpen
+        ? deleteScopeRef.current?.querySelector('[role="dialog"]')
+        : null;
+    if (!panel) return undefined;
+
+    const trigger = showFormPanel ? document.activeElement : deleteTriggerRef.current;
+    const fallback = createActionRef.current;
+    const controls = () => [...panel.querySelectorAll('input:not([disabled]), button:not([disabled]):not([tabindex="-1"]), a[href]')];
+    panel.tabIndex = -1;
+    (panel.querySelector('#partner-name') || controls()[0] || panel).focus();
+
+    const containFocus = (event) => {
+      if (event.key !== 'Tab') return;
+      const enabled = controls();
+      if (!enabled.length) {
+        event.preventDefault();
+        panel.focus();
+        return;
+      }
+      const first = enabled[0];
+      const last = enabled[enabled.length - 1];
+      const outside = !panel.contains(document.activeElement);
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === panel || outside)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || outside)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', containFocus);
+    return () => {
+      document.removeEventListener('keydown', containFocus);
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
+      else fallback?.focus();
+    };
+  }, [showFormPanel, isDeleteModalOpen]);
+
+  useEffect(() => {
+    if (showFormPanel && isSubmitting) formPanelRef.current?.focus();
+    if (isDeleteModalOpen && isDeleting) {
+      deleteScopeRef.current?.querySelector('[role="dialog"]')?.focus();
+    }
+  }, [showFormPanel, isSubmitting, isDeleteModalOpen, isDeleting]);
+
   const handleFormSubmit = formMode === 'edit' ? handleUpdateEmpresa : handleCreateEmpresa;
 
   return (
-    <div className="mx-auto min-w-0 max-w-7xl px-4 py-8">
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-900">Painel de Gestão B2B</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Cadastre e gerencie empresas parceiras da plataforma.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={openCreatePanel}
-          className="inline-flex items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 cursor-pointer"
-        >
-          <Plus className="h-4 w-4" />
+    <div className="partner-page operation-page operation-page--catalog mx-auto min-w-0">
+      <PageHeader
+        eyebrow="Ecossistema parceiro"
+        title="Empresas parceiras"
+        description="Cadastre e acompanhe as organizações que expandem a rede Meliponi Brasil."
+      >
+        <p className="partner-header-context">Painel de Gestão B2B</p>
+        <Button type="button" variant="secondary" onClick={openCreatePanel} ref={createActionRef} className="partner-header-action w-full sm:w-auto">
+          <Plus className="h-4 w-4" aria-hidden="true" />
           Nova Empresa
-        </button>
-      </div>
+        </Button>
+      </PageHeader>
 
-      {isLoading ? (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, index) => (
-            <div
-              key={index}
-              className="h-36 animate-pulse rounded-xl border border-slate-200 bg-white shadow-sm"
-            />
-          ))}
-        </div>
-      ) : empresas.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white shadow-sm">
-          <EmptyState
-            icon={Building}
-            subtitle='Clique em "Nova Empresa" para cadastrar a primeira parceira na plataforma.'
-          />
-          <div className="flex justify-center pb-8">
-            <button
-              type="button"
-              onClick={openCreatePanel}
-              className="mt-2 inline-flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 cursor-pointer"
-            >
-              <Plus className="h-4 w-4" />
-              Cadastrar Empresa
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {empresas.map((empresa) => (
-            <article
-              key={empresa.id}
-              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
-            >
-              <div className="flex items-start justify-between gap-3">
+      <section className="partner-catalog-section" aria-labelledby="partner-catalog-title">
+        <h2 id="partner-catalog-title" className="mb-5 text-lg font-semibold tracking-tight text-text">Empresas cadastradas</h2>
+        {isLoading ? (
+          <Card className="partner-surface" role="status" aria-label="Carregando empresas">
+            <span className="sr-only">Carregando empresas…</span>
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div key={index} className="partner-skeleton motion-safe:animate-pulse" aria-hidden="true">
+                <div className="h-3 w-1/2 rounded bg-surface-soft" />
+              </div>
+            ))}
+          </Card>
+        ) : empresas.length === 0 ? (
+          <Card className="partner-surface">
+            <EmptyState icon={Building} subtitle='Clique em "Nova Empresa" para cadastrar a primeira parceira na plataforma.' />
+            <div className="flex justify-center px-5 pb-8">
+              <Button type="button" onClick={openCreatePanel} className="mt-2">
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Cadastrar Empresa
+              </Button>
+            </div>
+          </Card>
+        ) : (
+          <Card className="partner-surface" aria-label="Empresas parceiras cadastradas">
+            <div className="partner-columns text-xs font-medium text-text-muted" aria-hidden="true">
+              <span>Empresa / e-mail</span><span>Cadastro</span><span>Ações</span>
+            </div>
+            {empresas.map((empresa) => (
+              <article key={empresa.id} className="partner-row">
                 <div className="flex min-w-0 items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50">
-                    <Building className="h-5 w-5 text-emerald-600" />
-                  </div>
+                  <Building className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
                   <div className="min-w-0">
-                    <h3 className="truncate font-semibold text-slate-900">{empresa.nome}</h3>
-                    <p className="truncate text-sm text-slate-500">{empresa.email}</p>
+                    <span className="sr-only">Empresa parceira</span>
+                    <h3 className="font-semibold text-text">{empresa.nome}</h3>
+                    <p className="mt-1 text-sm text-text-muted">{empresa.email}</p>
                   </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-1">
-                  <Link
-                    to={`/admin/empresas/${empresa.id}/colmeias`}
-                    className="rounded-md p-2 text-blue-500 transition-colors hover:bg-blue-50 hover:text-blue-700"
-                    title="Ver colmeias"
-                    aria-label={`Ver colmeias de ${empresa.nome}`}
-                  >
-                    <Box className="h-4 w-4" />
+                <p className="partner-date text-sm leading-6 text-text-muted">
+                  <span className="partner-date-label">Cadastro</span>
+                  {new Date(empresa.created_at).toLocaleDateString('pt-BR', {
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric',
+                  })}
+                </p>
+                <div className="partner-actions" role="group" aria-label={`Ações para ${empresa.nome}`}>
+                  <Link to={`/admin/empresas/${empresa.id}/colmeias`} className="partner-hive-link" title="Ver colmeias" aria-label={`Ver colmeias de ${empresa.nome}`}>
+                    <Box className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    Ver colmeias
                   </Link>
-                  <button
-                    type="button"
-                    onClick={() => openEditPanel(empresa)}
-                    className="rounded-md p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
-                    title="Editar empresa"
-                    aria-label={`Editar ${empresa.nome}`}
-                  >
-                    <Pencil className="h-4 w-4" />
+                  <button type="button" onClick={() => openEditPanel(empresa)} className="partner-edit" title="Editar empresa" aria-label={`Editar ${empresa.nome}`}>
+                    <Pencil className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    Editar
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={(event) => {
+                      deleteTriggerRef.current = event.currentTarget;
                       setItemToDelete(empresa);
                       setIsDeleteModalOpen(true);
                     }}
-                    className="rounded-md p-2 text-red-500 transition-colors hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                    className="partner-delete"
                     title="Excluir empresa"
                     aria-label={`Excluir ${empresa.nome}`}
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    Excluir
                   </button>
                 </div>
-              </div>
-              <p className="mt-4 text-xs text-slate-400">
-                Cadastrada em{' '}
-                {new Date(empresa.created_at).toLocaleDateString('pt-BR', {
-                  day: '2-digit',
-                  month: 'long',
-                  year: 'numeric',
-                })}
-              </p>
-            </article>
-          ))}
-        </div>
-      )}
+              </article>
+            ))}
+          </Card>
+        )}
+      </section>
 
       {showFormPanel && (
-        <div className="fixed inset-0 z-50 flex justify-end">
-          <button
-            type="button"
-            className="absolute inset-0 bg-slate-900/40 cursor-pointer"
-            onClick={closeFormPanel}
-            aria-label="Fechar painel"
-          />
-          <div className="relative flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-              <div>
-                <h2 className="text-lg font-semibold text-slate-900">
-                  {formMode === 'edit' ? 'Editar Empresa' : 'Nova Empresa'}
-                </h2>
-                <p className="text-sm text-slate-500">
-                  {formMode === 'edit'
-                    ? 'Atualize os dados da empresa parceira.'
-                    : 'Preencha os dados para criar o acesso B2B.'}
+        <div className="partner-form-overlay fixed inset-0 z-50 flex justify-end">
+          <button type="button" className="absolute inset-0 cursor-pointer bg-brand-deep/60" onClick={closeFormPanel} disabled={isSubmitting} tabIndex={-1} aria-label="Fechar painel" />
+          <Card
+            ref={formPanelRef}
+            className="partner-form-panel relative flex w-full max-w-md flex-col"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="partner-form-title"
+            aria-describedby="partner-form-description"
+            aria-busy={isSubmitting || undefined}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                event.preventDefault();
+                closeFormPanel();
+              }
+            }}
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-border/30 px-6 py-5">
+              <div className="min-w-0">
+                <h2 id="partner-form-title" className="font-display text-lg font-semibold text-text">{formMode === 'edit' ? 'Editar Empresa' : 'Nova Empresa'}</h2>
+                <p id="partner-form-description" className="mt-2 text-sm leading-6 text-text-muted">
+                  {formMode === 'edit' ? 'Atualize os dados da empresa parceira.' : 'Preencha os dados para criar o acesso B2B.'}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={closeFormPanel}
-                disabled={isSubmitting}
-                className="rounded-md p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50 cursor-pointer"
-                aria-label="Fechar"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              <Button type="button" variant="ghost" onClick={closeFormPanel} disabled={isSubmitting} className="shrink-0 px-3" aria-label="Fechar">
+                <X className="h-5 w-5" aria-hidden="true" />
+              </Button>
             </div>
-
-            <form onSubmit={handleFormSubmit} className="flex flex-1 flex-col overflow-y-auto px-6 py-5">
-              <div className="space-y-4">
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                    Nome da Empresa
-                  </label>
-                  <input
-                    type="text"
-                    className={INPUT_CLASS}
-                    value={nome}
-                    onChange={(e) => setNome(e.target.value)}
-                    required
-                    disabled={isSubmitting}
-                    placeholder="Ex: Meliponários do Norte"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                    E-mail corporativo
-                  </label>
-                  <input
-                    type="email"
-                    className={INPUT_CLASS}
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required={formMode === 'create'}
-                    disabled={isSubmitting || formMode === 'edit'}
-                    placeholder="contato@empresa.com.br"
-                  />
-                  {formMode === 'edit' && (
-                    <p className="mt-1 text-xs text-slate-400">
-                      O e-mail de acesso não pode ser alterado aqui.
-                    </p>
-                  )}
-                </div>
-
+            <form onSubmit={handleFormSubmit} className="partner-form-body flex min-h-0 flex-1 flex-col overflow-y-auto px-6 py-5">
+              <div className="space-y-5">
+                <Field id="partner-name" label="Nome da Empresa" type="text" autoComplete="organization" value={nome} onChange={(e) => setNome(e.target.value)} required disabled={isSubmitting} placeholder="Ex: Meliponários do Norte" />
+                <Field id="partner-email" label="E-mail corporativo" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required={formMode === 'create'} disabled={isSubmitting || formMode === 'edit'} placeholder="contato@example.test" helpText={formMode === 'edit' ? 'O e-mail de acesso não pode ser alterado aqui.' : undefined} />
                 {formMode === 'create' && (
-                  <div>
-                    <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                      Senha Provisória
-                    </label>
-                    <input
-                      type="password"
-                      className={INPUT_CLASS}
-                      value={senha}
-                      onChange={(e) => setSenha(e.target.value)}
-                      required
-                      disabled={isSubmitting}
-                      placeholder="••••••••"
-                    />
-                  </div>
+                  <Field id="partner-password" label="Senha inicial" helpText="A troca de senha é voluntária. Para alterá-la quando quiser, use “Esqueci minha senha” na tela de login." type="password" autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} required disabled={isSubmitting} placeholder="••••••••" />
                 )}
               </div>
-
-              <div className="mt-auto flex gap-3 border-t border-slate-200 pt-5">
-                <button
-                  type="button"
-                  onClick={closeFormPanel}
-                  disabled={isSubmitting}
-                  className="flex-1 rounded-md border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60 cursor-pointer"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      {formMode === 'edit' ? 'Salvando...' : 'Cadastrando...'}
-                    </>
-                  ) : formMode === 'edit' ? (
-                    'Salvar Alterações'
-                  ) : (
-                    'Cadastrar Empresa'
-                  )}
-                </button>
+              <div className="partner-form-footer mt-auto flex flex-wrap gap-3 border-t border-border/30 pt-5">
+                <Button type="button" variant="secondary" onClick={closeFormPanel} disabled={isSubmitting} className="flex-1">Cancelar</Button>
+                <Button type="submit" disabled={isSubmitting} loading={isSubmitting} className="flex-1">
+                  {isSubmitting ? (formMode === 'edit' ? 'Salvando...' : 'Cadastrando...') : formMode === 'edit' ? 'Salvar Alterações' : 'Cadastrar Empresa'}
+                </Button>
               </div>
             </form>
-          </div>
+          </Card>
         </div>
       )}
 
-      <ConfirmModal
-        isOpen={isDeleteModalOpen}
-        onClose={handleCloseDeleteModal}
-        onConfirm={handleDeleteEmpresa}
-        title="Confirmar exclusão"
-        message={
-          itemToDelete
-            ? `Tem certeza que deseja excluir a empresa ${itemToDelete.nome}? Esta ação não pode ser desfeita.`
-            : ''
-        }
-        isLoading={isDeleting}
-        confirmText="Confirmar exclusão"
-      />
+      <div ref={deleteScopeRef} className="partner-delete-scope">
+        <ConfirmModal
+          isOpen={isDeleteModalOpen}
+          onClose={handleCloseDeleteModal}
+          onConfirm={handleDeleteEmpresa}
+          title="Confirmar exclusão"
+          message={itemToDelete ? `Tem certeza que deseja excluir a empresa ${itemToDelete.nome}? Esta ação não pode ser desfeita.` : ''}
+          isLoading={isDeleting}
+          confirmText="Confirmar exclusão"
+        />
+      </div>
     </div>
   );
 }
